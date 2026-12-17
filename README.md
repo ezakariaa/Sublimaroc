@@ -94,7 +94,7 @@ compile `server/` et redéploie la fonction (voir `netlify.toml`). Les variables
 
 | Variable | Valeur |
 |---|---|
-| `FIREBASE_SERVICE_ACCOUNT` | contenu complet du fichier JSON du compte de service |
+| `FIREBASE_SERVICE_ACCOUNT` | le JSON du compte de service, ou mieux sa version base64 sur une ligne (`project_id`, `client_email`, `private_key` suffisent) |
 | `CLIENT_ORIGIN` | `https://sublimaroc-927c4.web.app,https://sublimaroc-927c4.firebaseapp.com` |
 | `SITE_URL` | `https://sublimaroc-927c4.web.app` |
 | `WHATSAPP_NUMBER`, `SHIPPING_FEE`, `FREE_SHIPPING_THRESHOLD` | comme dans `server/.env` |

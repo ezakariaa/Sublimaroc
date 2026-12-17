@@ -4,8 +4,29 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { config } from '../config.js';
 
+/**
+ * Clé du compte de service passée en variable : le JSON tel quel, ou encodé en base64 sur une ligne
+ * (plus sûr à copier dans l'interface d'un hébergeur).
+ */
+function parseServiceAccount(raw: string): ServiceAccount {
+  const text = raw.trim();
+  const candidates = [text];
+  if (!text.startsWith('{')) candidates.push(Buffer.from(text, 'base64').toString('utf8').trim());
+  for (const candidate of candidates) {
+    try {
+      const parsed = JSON.parse(candidate);
+      if (parsed && typeof parsed === 'object' && parsed.private_key && parsed.client_email) return parsed;
+    } catch {
+      // essai suivant
+    }
+  }
+  throw new Error(
+    'FIREBASE_SERVICE_ACCOUNT invalide : collez le contenu complet du fichier JSON (de { à }) ou sa version base64.',
+  );
+}
+
 function loadServiceAccount(): ServiceAccount | undefined {
-  if (config.serviceAccountJson) return JSON.parse(config.serviceAccountJson);
+  if (config.serviceAccountJson) return parseServiceAccount(config.serviceAccountJson);
   if (config.serviceAccountPath) return JSON.parse(readFileSync(config.serviceAccountPath, 'utf8'));
   return undefined;
 }
