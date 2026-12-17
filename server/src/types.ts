@@ -186,6 +186,8 @@ export interface Supplier {
   /** Identifiant commun de l'entreprise (Maroc) */
   ice?: string;
   notes?: string;
+  /** Logo du fournisseur : /api/files/{id} (base64 dans Firestore) */
+  logo?: string;
   createdAt: string;
   updatedAt: string;
 }

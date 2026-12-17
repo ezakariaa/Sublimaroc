@@ -1060,3 +1060,121 @@
     grid-column: 1 / -1;
   }
 }
+
+/* ================= Logo fournisseur ================= */
+.pur-avatar.has-logo {
+  background: #fff;
+  border: 1px solid #ece8f4;
+  overflow: hidden;
+  padding: 2px;
+}
+.pur-avatar.has-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.sup-head-logo {
+  background: #fff !important;
+  border: 1px solid #ece8f4;
+  overflow: hidden;
+  padding: 4px;
+}
+.sup-head-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sup-logo-field {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem;
+  border: 1.5px dashed #dcd3ee;
+  border-radius: 14px;
+  background: #fbf9ff;
+  transition: border-color 0.15s, background 0.15s;
+}
+.sup-logo-field.is-over {
+  border-color: #7c3aed;
+  background: #f4effe;
+}
+.sup-logo-preview {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ece8f4;
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+  padding: 6px;
+  cursor: pointer;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+.sup-logo-preview:hover:not(:disabled) {
+  box-shadow: 0 6px 18px rgba(109, 40, 217, 0.15);
+  transform: translateY(-1px);
+}
+.sup-logo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sup-logo-initials {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #6d28d9;
+}
+.sup-logo-initials .bi {
+  font-size: 1.6rem;
+  color: #b8a6dc;
+}
+.sup-logo-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.sup-logo-text strong {
+  font-size: 0.9rem;
+  color: #1e1b2e;
+}
+.sup-logo-text small {
+  color: #6b6480;
+  line-height: 1.35;
+}
+.sup-logo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+.sup-logo-actions .espace-btn {
+  padding: 0.35rem 0.85rem;
+  font-size: 0.82rem;
+}
+.sup-logo-remove {
+  border: 0;
+  background: none;
+  color: #b42318;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.3rem 0.4rem;
+  border-radius: 8px;
+}
+.sup-logo-remove:hover {
+  background: #fdecea;
+}
+.sup-logo-error {
+  color: #b42318;
+  font-size: 0.8rem;
+}
+@media (max-width: 575.98px) {
+  .sup-logo-preview {
+    width: 68px;
+    height: 68px;
+  }
+}

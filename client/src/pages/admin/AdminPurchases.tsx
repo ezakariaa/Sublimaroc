@@ -7,7 +7,7 @@ import { useFetch } from '../../lib/hooks';
 import type { Product, Purchase, PurchasePayment, Supplier, Subcategory } from '../../lib/types';
 import VariantChips from './VariantChips';
 import PurchaseFormModal, { PAYMENTS } from './PurchaseFormModal';
-import SupplierFormModal from './SupplierFormModal';
+import SupplierFormModal, { SupplierAvatar } from './SupplierFormModal';
 
 type Tab = 'achats' | 'fournisseurs';
 type PayFilter = 'all' | 'paye' | 'due';
@@ -20,18 +20,15 @@ const monthLabel = (key: string) => {
   return label.charAt(0).toUpperCase() + label.slice(1);
 };
 const due = (p: Purchase) => Math.max(0, Math.round((p.total - p.amountPaid) * 100) / 100);
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('');
 
 /** Achats de produits et de consommables, et fiches fournisseurs */
 export default function AdminPurchases() {
   const purchasesQ = useFetch<Purchase[]>('/purchases');
   const suppliersQ = useFetch<Supplier[]>('/suppliers');
+  const supplierLogo = useMemo(
+    () => new Map((suppliersQ.data ?? []).filter((s) => s.logo).map((s) => [s.id, s.logo!])),
+    [suppliersQ.data],
+  );
   const productsQ = useFetch<Product[]>('/products?all=1&sort=name');
   const subsQ = useFetch<Subcategory[]>('/subcategories?all=1');
   const subName = useMemo(() => new Map((subsQ.data ?? []).map((sc) => [sc.id, sc.name])), [subsQ.data]);
@@ -331,7 +328,7 @@ export default function AdminPurchases() {
                                     </td>
                                     <td data-label="Fournisseur">
                                       <span className="pur-supplier">
-                                        <span className="pur-avatar">{initials(p.supplierName)}</span>
+                                        <SupplierAvatar name={p.supplierName} logo={supplierLogo.get(p.supplierId ?? '')} />
                                         {p.supplierName}
                                       </span>
                                     </td>
@@ -481,7 +478,7 @@ export default function AdminPurchases() {
                 <tr key={s.id}>
                   <td data-label="Fournisseur">
                     <div className="opt-name">
-                      <span className="pur-avatar is-lg">{initials(s.name)}</span>
+                      <SupplierAvatar name={s.name} logo={s.logo} size="lg" />
                       <div className="min-w-0">
                         <button type="button" className="opt-name-link" onClick={() => setEditingSupplier(s)}>
                           {s.name}

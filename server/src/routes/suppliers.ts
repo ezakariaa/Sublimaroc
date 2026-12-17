@@ -26,6 +26,7 @@ const supplierSchema = z.object({
   city: opt(60),
   ice: opt(30),
   notes: opt(500),
+  logo: opt(300).refine((v) => !v || /^\/api\/files\/[A-Za-z0-9_-]+$|^https:\/\//.test(v), 'Logo invalide'),
 });
 
 suppliersRouter.use(requireAdmin);
@@ -58,7 +59,7 @@ suppliersRouter.put('/:id', async (req, res) => {
   const data = supplierSchema.parse(req.body);
   await assertUnique(data.name, id);
   // Un champ vidé remplace l'ancienne valeur au lieu de la conserver
-  const cleared = { contact: '', phone: '', email: '', address: '', city: '', ice: '', notes: '' };
+  const cleared = { contact: '', phone: '', email: '', address: '', city: '', ice: '', notes: '', logo: '' };
   const filled = Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined));
   await store.update('suppliers', id, { ...cleared, ...filled, updatedAt: nowIso() });
   // Le nom affiché dans les achats suit le fournisseur

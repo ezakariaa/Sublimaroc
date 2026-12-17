@@ -178,6 +178,8 @@ export interface Supplier {
   city?: string;
   ice?: string;
   notes?: string;
+  /** Logo : /api/files/{id} */
+  logo?: string;
   createdAt: string;
   updatedAt: string;
 }

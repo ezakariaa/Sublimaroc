@@ -23,8 +23,8 @@ const upload = multer({
   },
 });
 
-const FOLDERS = ['customizations', 'quotes', 'products', 'categories'];
-const ADMIN_FOLDERS = ['products', 'categories'];
+const FOLDERS = ['customizations', 'quotes', 'products', 'categories', 'suppliers'];
+const ADMIN_FOLDERS = ['products', 'categories', 'suppliers'];
 
 /** POST /api/uploads?folder=customizations  (champ "file") → { url: "/api/files/{id}" } */
 uploadsRouter.post('/', upload.single('file'), async (req, res) => {

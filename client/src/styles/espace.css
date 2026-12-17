@@ -1234,11 +1234,13 @@ a.espace-stat:hover {
     content: 'Modifiée le ';
   }
 
-  .opt-actions {
+  .opt-table td.opt-actions {
     position: absolute;
     top: 1rem;
     right: 1rem;
-    width: auto !important;
+    left: auto;
+    /* Juste la place des boutons : sinon la case couvre toute la carte et le nom n'est plus cliquable */
+    width: max-content !important;
   }
 }
 
