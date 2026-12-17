@@ -1,21 +1,26 @@
-import { useMemo, useState } from 'react';
-import { Alert, Modal, Spinner } from 'react-bootstrap';
-import { api, fileUrl } from '../../lib/api';
-import { useFetch } from '../../lib/hooks';
-import { formatPrice, ORDER_FLOW, ORDER_STATUS, whatsappLink } from '../../lib/format';
-import { MESSAGE_TITLES, sendByWhatsApp } from '../../lib/messages';
-import type { CustomerMessage, Order, OrderStatus } from '../../lib/types';
+import { useMemo, useState } from "react";
+import { Alert, Modal, Spinner } from "react-bootstrap";
+import { api, fileUrl, openStoredFile } from "../../lib/api";
+import { useFetch } from "../../lib/hooks";
+import {
+  formatPrice,
+  ORDER_FLOW,
+  ORDER_STATUS,
+  whatsappLink,
+} from "../../lib/format";
+import { MESSAGE_TITLES, sendByWhatsApp } from "../../lib/messages";
+import type { CustomerMessage, Order, OrderStatus } from "../../lib/types";
 
-type Filter = OrderStatus | 'all' | 'active';
+type Filter = OrderStatus | "all" | "active";
 
-const GROUP_TONES = ['magenta', 'cyan', 'violet', 'green', 'amber'] as const;
-const IN_PROGRESS: OrderStatus[] = ['confirmed', 'in_production', 'shipped'];
+const GROUP_TONES = ["magenta", "cyan", "violet", "green", "amber"] as const;
+const IN_PROGRESS: OrderStatus[] = ["confirmed", "in_production", "shipped"];
 /** Libellé du bouton « étape suivante » */
 const NEXT_ACTION: Partial<Record<OrderStatus, string>> = {
-  pending: 'Confirmer',
-  confirmed: 'Lancer la production',
-  in_production: 'Marquer expédiée',
-  shipped: 'Marquer livrée',
+  pending: "Confirmer",
+  confirmed: "Lancer la production",
+  in_production: "Marquer expédiée",
+  shipped: "Marquer livrée",
 };
 
 const nextStatus = (s: OrderStatus): OrderStatus | null => {
@@ -28,28 +33,38 @@ const initials = (name: string) =>
     .filter(Boolean)
     .slice(0, 2)
     .map((w) => w[0]!.toUpperCase())
-    .join('');
-const phoneIntl = (phone: string) => phone.replace(/\s/g, '').replace(/^\+/, '').replace(/^0/, '212');
-const time = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    .join("");
+const phoneIntl = (phone: string) =>
+  phone.replace(/\s/g, "").replace(/^\+/, "").replace(/^0/, "212");
+const time = (iso: string) =>
+  new Date(iso).toLocaleTimeString("fr-FR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 const dayKey = (iso: string) => {
   const d = new Date(iso);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 const dayLabel = (key: string) => {
   const today = dayKey(new Date().toISOString());
   const yesterday = dayKey(new Date(Date.now() - 86_400_000).toISOString());
-  if (key === today) return 'Aujourd’hui';
-  if (key === yesterday) return 'Hier';
-  const label = new Date(`${key}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  if (key === today) return "Aujourd’hui";
+  if (key === yesterday) return "Hier";
+  const label = new Date(`${key}T12:00:00`).toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
   return label.charAt(0).toUpperCase() + label.slice(1);
 };
-const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
+const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
 /** Gestion des commandes : suivi, changement de statut, contact client */
 export default function AdminOrders() {
-  const { data, loading, error, reload } = useFetch<Order[]>('/orders');
-  const [filter, setFilter] = useState<Filter>('all');
-  const [q, setQ] = useState('');
+  const { data, loading, error, reload } = useFetch<Order[]>("/orders");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [q, setQ] = useState("");
   const [selected, setSelected] = useState<Order | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<string | null>(null);
@@ -60,7 +75,7 @@ export default function AdminOrders() {
 
   /** Annonce le résultat d'un changement de statut et du message au client */
   const afterStatus = (text: string, message: CustomerMessage | null) => {
-    if (message?.state === 'sent') {
+    if (message?.state === "sent") {
       setNotice(`${text} Message WhatsApp envoyé automatiquement au client.`);
       setPendingMsg(null);
     } else {
@@ -72,14 +87,20 @@ export default function AdminOrders() {
     if (!pendingMsg) return;
     try {
       await sendByWhatsApp(pendingMsg);
-      setNotice(`Message de la commande ${pendingMsg.orderNumber} ouvert dans WhatsApp.`);
+      setNotice(
+        `Message de la commande ${pendingMsg.orderNumber} ouvert dans WhatsApp.`,
+      );
       setPendingMsg(null);
     } catch (e) {
       setActionError((e as Error).message);
     }
   };
 
-  const orders = useMemo(() => [...(data ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [data]);
+  const orders = useMemo(
+    () =>
+      [...(data ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    [data],
+  );
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: orders.length, active: 0 };
@@ -90,16 +111,32 @@ export default function AdminOrders() {
     }
     return c;
   }, [orders]);
-  const revenue = orders.filter((o) => o.status !== 'cancelled').reduce((s, o) => s + o.total, 0);
+  const revenue = orders
+    .filter((o) => o.status !== "cancelled")
+    .reduce((s, o) => s + o.total, 0);
   const monthKey = new Date().toISOString().slice(0, 7);
-  const revenueMonth = orders.filter((o) => o.status !== 'cancelled' && o.createdAt.startsWith(monthKey)).reduce((s, o) => s + o.total, 0);
+  const revenueMonth = orders
+    .filter((o) => o.status !== "cancelled" && o.createdAt.startsWith(monthKey))
+    .reduce((s, o) => s + o.total, 0);
 
   const term = q.trim().toLowerCase();
   const rows = orders.filter(
     (o) =>
-      (filter === 'all' || (filter === 'active' ? IN_PROGRESS.includes(o.status) : o.status === filter)) &&
+      (filter === "all" ||
+        (filter === "active"
+          ? IN_PROGRESS.includes(o.status)
+          : o.status === filter)) &&
       (!term ||
-        [o.number, o.customer.name, o.customer.phone, o.customer.city, ...o.items.map((i) => i.name)].join(' ').toLowerCase().includes(term)),
+        [
+          o.number,
+          o.customer.name,
+          o.customer.phone,
+          o.customer.city,
+          ...o.items.map((i) => i.name),
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(term)),
   );
 
   const groups = useMemo(() => {
@@ -112,7 +149,9 @@ export default function AdminOrders() {
       key,
       list,
       tone: GROUP_TONES[i % GROUP_TONES.length],
-      total: list.filter((o) => o.status !== 'cancelled').reduce((s, o) => s + o.total, 0),
+      total: list
+        .filter((o) => o.status !== "cancelled")
+        .reduce((s, o) => s + o.total, 0),
     }));
   }, [rows]);
 
@@ -130,8 +169,14 @@ export default function AdminOrders() {
     setBusy(o.id);
     setActionError(null);
     try {
-      const res = await api.patch<{ message: CustomerMessage | null }>(`/orders/${o.id}/status`, { status: next });
-      afterStatus(`Commande ${o.number} : ${ORDER_STATUS[next].label.toLowerCase()}.`, res.message);
+      const res = await api.patch<{ message: CustomerMessage | null }>(
+        `/orders/${o.id}/status`,
+        { status: next },
+      );
+      afterStatus(
+        `Commande ${o.number} : ${ORDER_STATUS[next].label.toLowerCase()}.`,
+        res.message,
+      );
       reload();
     } catch (e) {
       setActionError((e as Error).message);
@@ -141,11 +186,11 @@ export default function AdminOrders() {
   };
 
   const FILTERS: { key: Filter; label: string; icon: string }[] = [
-    { key: 'all', label: 'Toutes', icon: 'bi-grid' },
-    { key: 'pending', label: 'À traiter', icon: 'bi-hourglass-split' },
-    { key: 'active', label: 'En cours', icon: 'bi-arrow-repeat' },
-    { key: 'delivered', label: 'Livrées', icon: 'bi-box-seam' },
-    { key: 'cancelled', label: 'Annulées', icon: 'bi-x-circle' },
+    { key: "all", label: "Toutes", icon: "bi-grid" },
+    { key: "pending", label: "À traiter", icon: "bi-hourglass-split" },
+    { key: "active", label: "En cours", icon: "bi-arrow-repeat" },
+    { key: "delivered", label: "Livrées", icon: "bi-box-seam" },
+    { key: "cancelled", label: "Annulées", icon: "bi-x-circle" },
   ];
 
   return (
@@ -156,30 +201,55 @@ export default function AdminOrders() {
             <i className="bi bi-bag-check" /> Ventes
           </span>
           <h1>Commandes</h1>
-          <p>Suivez chaque commande de la confirmation à la livraison, et contactez vos clients en un clic.</p>
+          <p>
+            Suivez chaque commande de la confirmation à la livraison, et
+            contactez vos clients en un clic.
+          </p>
         </div>
       </header>
 
       <div className="opt-summary">
         {[
-          { tone: 'amber', icon: 'bi-hourglass-split', value: counts.pending, label: 'À traiter' },
-          { tone: 'blue', icon: 'bi-arrow-repeat', value: counts.active, label: 'En cours (confirmées → expédiées)' },
-          { tone: 'green', icon: 'bi-box-seam', value: counts.delivered, label: 'Livrées' },
-          { tone: 'magenta', icon: 'bi-cash-coin', value: formatPrice(revenueMonth), label: `Ce mois · ${formatPrice(revenue)} au total` },
+          {
+            tone: "amber",
+            icon: "bi-hourglass-split",
+            value: counts.pending,
+            label: "À traiter",
+          },
+          {
+            tone: "blue",
+            icon: "bi-arrow-repeat",
+            value: counts.active,
+            label: "En cours (confirmées → expédiées)",
+          },
+          {
+            tone: "green",
+            icon: "bi-box-seam",
+            value: counts.delivered,
+            label: "Livrées",
+          },
+          {
+            tone: "magenta",
+            icon: "bi-cash-coin",
+            value: formatPrice(revenueMonth),
+            label: `Ce mois · ${formatPrice(revenue)} au total`,
+          },
         ].map((t) => (
           <div key={t.label} className={`opt-tile tone-${t.tone}`}>
             <span className="opt-tile-icon">
               <i className={`bi ${t.icon}`} />
             </span>
             <div>
-              <div className="opt-tile-value">{loading ? '…' : t.value}</div>
+              <div className="opt-tile-value">{loading ? "…" : t.value}</div>
               <div className="opt-tile-label">{t.label}</div>
             </div>
           </div>
         ))}
       </div>
 
-      {(error || actionError) && <Alert variant="danger">{error || actionError}</Alert>}
+      {(error || actionError) && (
+        <Alert variant="danger">{error || actionError}</Alert>
+      )}
       {notice && (
         <Alert
           variant="success"
@@ -196,7 +266,8 @@ export default function AdminOrders() {
           </span>
           {pendingMsg && (
             <button type="button" className="msg-send" onClick={sendPending}>
-              <i className="bi bi-whatsapp" /> Envoyer le message à {pendingMsg.customerName.split(' ')[0]}
+              <i className="bi bi-whatsapp" /> Envoyer le message à{" "}
+              {pendingMsg.customerName.split(" ")[0]}
             </button>
           )}
         </Alert>
@@ -206,11 +277,27 @@ export default function AdminOrders() {
         <div className="opt-toolbar">
           <div className="opt-search">
             <i className="bi bi-search" />
-            <input type="search" placeholder="N°, client, téléphone, ville, produit…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher une commande" />
+            <input
+              type="search"
+              placeholder="N°, client, téléphone, ville, produit…"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              aria-label="Rechercher une commande"
+            />
           </div>
-          <div className="opt-filters" role="group" aria-label="Filtrer par statut">
+          <div
+            className="opt-filters"
+            role="group"
+            aria-label="Filtrer par statut"
+          >
             {FILTERS.map((f) => (
-              <button key={f.key} type="button" className={filter === f.key ? 'active' : ''} onClick={() => setFilter(f.key)} aria-pressed={filter === f.key}>
+              <button
+                key={f.key}
+                type="button"
+                className={filter === f.key ? "active" : ""}
+                onClick={() => setFilter(f.key)}
+                aria-pressed={filter === f.key}
+              >
                 <i className={`bi ${f.icon}`} />
                 {f.label}
                 <span className="opt-filter-count">{counts[f.key]}</span>
@@ -244,14 +331,23 @@ export default function AdminOrders() {
             {groups.map((g) => {
               const isOpen = !collapsed.has(g.key);
               return (
-                <section key={g.key} className={`prod-group tone-${g.tone} ${isOpen ? '' : 'is-collapsed'}`}>
-                  <button type="button" className="prod-group-tab" onClick={() => toggle(g.key)} aria-expanded={isOpen}>
+                <section
+                  key={g.key}
+                  className={`prod-group tone-${g.tone} ${isOpen ? "" : "is-collapsed"}`}
+                >
+                  <button
+                    type="button"
+                    className="prod-group-tab"
+                    onClick={() => toggle(g.key)}
+                    aria-expanded={isOpen}
+                  >
                     <span className="prod-group-icon">
                       <i className="bi bi-calendar3" />
                     </span>
                     <span className="prod-group-name">{dayLabel(g.key)}</span>
                     <span className="prod-group-count">
-                      {plural(g.list.length, 'commande')} · {formatPrice(g.total)}
+                      {plural(g.list.length, "commande")} ·{" "}
+                      {formatPrice(g.total)}
                     </span>
                     <i className="bi bi-chevron-down prod-group-chevron" />
                   </button>
@@ -282,24 +378,34 @@ export default function AdminOrders() {
                             const next = nextStatus(o.status);
                             const step = ORDER_FLOW.indexOf(o.status);
                             const qty = o.items.reduce((s, i) => s + i.qty, 0);
-                            const custom = o.items.some((i) => i.customText || i.customImageUrl);
+                            const custom = o.items.some(
+                              (i) => i.customText || i.customImageUrl,
+                            );
                             return (
                               <tr key={o.id} className={`is-${o.status}`}>
                                 <td data-label="Commande">
-                                  <button type="button" className="ord-number" onClick={() => setSelected(o)}>
+                                  <button
+                                    type="button"
+                                    className="ord-number"
+                                    onClick={() => setSelected(o)}
+                                  >
                                     {o.number}
                                   </button>
                                   <span className="ord-time">
-                                    <i className="bi bi-clock" /> {time(o.createdAt)}
+                                    <i className="bi bi-clock" />{" "}
+                                    {time(o.createdAt)}
                                   </span>
                                 </td>
                                 <td data-label="Client">
                                   <div className="ord-client">
-                                    <span className="ord-avatar">{initials(o.customer.name)}</span>
+                                    <span className="ord-avatar">
+                                      {initials(o.customer.name)}
+                                    </span>
                                     <div className="min-w-0">
                                       <strong>{o.customer.name}</strong>
                                       <span>
-                                        <i className="bi bi-geo-alt" /> {o.customer.city} · {o.customer.phone}
+                                        <i className="bi bi-geo-alt" />{" "}
+                                        {o.customer.city} · {o.customer.phone}
                                       </span>
                                     </div>
                                   </div>
@@ -307,21 +413,45 @@ export default function AdminOrders() {
                                 <td data-label="Articles">
                                   <div className="ord-items">
                                     <div className="ord-thumbs">
-                                      {o.items.slice(0, o.items.length > 3 ? 2 : 3).map((i, k) => (
-                                        <span key={k} className="ord-thumb">
-                                          {i.image ? <img src={fileUrl(i.image)} alt="" /> : <i className="bi bi-image" />}
+                                      {o.items
+                                        .slice(0, o.items.length > 3 ? 2 : 3)
+                                        .map((i, k) => (
+                                          <span key={k} className="ord-thumb">
+                                            {i.image ? (
+                                              <img
+                                                src={fileUrl(i.image)}
+                                                alt=""
+                                              />
+                                            ) : (
+                                              <i className="bi bi-image" />
+                                            )}
+                                          </span>
+                                        ))}
+                                      {o.items.length > 3 && (
+                                        <span className="ord-thumb is-more">
+                                          +{o.items.length - 2}
                                         </span>
-                                      ))}
-                                      {o.items.length > 3 && <span className="ord-thumb is-more">+{o.items.length - 2}</span>}
+                                      )}
                                     </div>
                                     <div className="min-w-0">
-                                      <span className="ord-items-names" title={o.items.map((i) => `${i.name} × ${i.qty}`).join('\n')}>
-                                        {o.items.map((i) => `${i.name} ×${i.qty}`).join(', ')}
+                                      <span
+                                        className="ord-items-names"
+                                        title={o.items
+                                          .map((i) => `${i.name} × ${i.qty}`)
+                                          .join("\n")}
+                                      >
+                                        {o.items
+                                          .map((i) => `${i.name} ×${i.qty}`)
+                                          .join(", ")}
                                       </span>
                                       <span className="ord-items-meta">
-                                        {plural(o.items.length, 'produit')} · {qty.toLocaleString('fr-FR')} pcs
+                                        {plural(o.items.length, "produit")} ·{" "}
+                                        {qty.toLocaleString("fr-FR")} pcs
                                         {custom && (
-                                          <span className="ord-custom" title="Texte ou fichier du client à imprimer">
+                                          <span
+                                            className="ord-custom"
+                                            title="Texte ou fichier du client à imprimer"
+                                          >
                                             <i className="bi bi-brush" />
                                           </span>
                                         )}
@@ -330,19 +460,34 @@ export default function AdminOrders() {
                                   </div>
                                 </td>
                                 <td data-label="Total">
-                                  <strong className="ord-total">{formatPrice(o.total)}</strong>
+                                  <strong className="ord-total">
+                                    {formatPrice(o.total)}
+                                  </strong>
                                   <span className="ord-pay">
-                                    <i className={`bi ${o.paymentMethod === 'cod' ? 'bi-cash' : 'bi-bank'}`} /> {o.paymentMethod === 'cod' ? 'À la livraison' : 'Virement'}
+                                    <i
+                                      className={`bi ${o.paymentMethod === "cod" ? "bi-cash" : "bi-bank"}`}
+                                    />{" "}
+                                    {o.paymentMethod === "cod"
+                                      ? "À la livraison"
+                                      : "Virement"}
                                   </span>
                                 </td>
                                 <td data-label="Statut">
                                   <span className={`ord-status is-${o.status}`}>
-                                    <i className={`bi bi-${st.icon}`} /> {st.label}
+                                    <i className={`bi bi-${st.icon}`} />{" "}
+                                    {st.label}
                                   </span>
-                                  {o.status !== 'cancelled' && (
-                                    <span className="ord-steps" aria-label={`Étape ${step + 1} sur ${ORDER_FLOW.length}`}>
+                                  {o.status !== "cancelled" && (
+                                    <span
+                                      className="ord-steps"
+                                      aria-label={`Étape ${step + 1} sur ${ORDER_FLOW.length}`}
+                                    >
                                       {ORDER_FLOW.map((s, k) => (
-                                        <i key={s} className={k <= step ? 'done' : ''} title={ORDER_STATUS[s].label} />
+                                        <i
+                                          key={s}
+                                          className={k <= step ? "done" : ""}
+                                          title={ORDER_STATUS[s].label}
+                                        />
                                       ))}
                                     </span>
                                   )}
@@ -357,12 +502,21 @@ export default function AdminOrders() {
                                       title={`${NEXT_ACTION[o.status]} (passer à « ${ORDER_STATUS[next].label} »)`}
                                       aria-label={`${NEXT_ACTION[o.status]} la commande ${o.number}`}
                                     >
-                                      {busy === o.id ? <Spinner size="sm" /> : <i className={`bi bi-${ORDER_STATUS[next].icon}`} />}
+                                      {busy === o.id ? (
+                                        <Spinner size="sm" />
+                                      ) : (
+                                        <i
+                                          className={`bi bi-${ORDER_STATUS[next].icon}`}
+                                        />
+                                      )}
                                     </button>
                                   )}
                                   <a
                                     className="opt-action ord-wa"
-                                    href={whatsappLink(phoneIntl(o.customer.phone), `Bonjour ${o.customer.name}, SubliMaroc vous contacte au sujet de votre commande ${o.number}.`)}
+                                    href={whatsappLink(
+                                      phoneIntl(o.customer.phone),
+                                      `Bonjour ${o.customer.name}, SubliMaroc vous contacte au sujet de votre commande ${o.number}.`,
+                                    )}
                                     target="_blank"
                                     rel="noreferrer"
                                     title="Écrire sur WhatsApp"
@@ -370,7 +524,13 @@ export default function AdminOrders() {
                                   >
                                     <i className="bi bi-whatsapp" />
                                   </a>
-                                  <button type="button" className="opt-action" onClick={() => setSelected(o)} title="Détail" aria-label={`Détail de la commande ${o.number}`}>
+                                  <button
+                                    type="button"
+                                    className="opt-action"
+                                    onClick={() => setSelected(o)}
+                                    title="Détail"
+                                    aria-label={`Détail de la commande ${o.number}`}
+                                  >
                                     <i className="bi bi-eye" />
                                   </button>
                                 </td>
@@ -390,10 +550,12 @@ export default function AdminOrders() {
         {!loading && orders.length > 0 && (
           <div className="opt-footer">
             <span>
-              {plural(rows.length, 'commande')} affichée{rows.length > 1 ? 's' : ''}
+              {plural(rows.length, "commande")} affichée
+              {rows.length > 1 ? "s" : ""}
             </span>
             <span>
-              <i className="bi bi-lightning-charge" /> Le bouton coloré fait passer la commande à l’étape suivante.
+              <i className="bi bi-lightning-charge" /> Le bouton coloré fait
+              passer la commande à l’étape suivante.
             </span>
           </div>
         )}
@@ -425,7 +587,7 @@ function OrderModal({
 }) {
   const msgs = useFetch<CustomerMessage[]>(`/messages?orderId=${order.id}`);
   const [status, setStatus] = useState<OrderStatus>(order.status);
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const st = ORDER_STATUS[order.status];
@@ -435,9 +597,14 @@ function OrderModal({
     setError(null);
     setSaving(true);
     try {
-      const res = await api.patch<{ message: CustomerMessage | null }>(`/orders/${order.id}/status`, { status, note: note.trim() || undefined });
+      const res = await api.patch<{ message: CustomerMessage | null }>(
+        `/orders/${order.id}/status`,
+        { status, note: note.trim() || undefined },
+      );
       onUpdated(
-        status !== order.status ? `Commande ${order.number} : ${ORDER_STATUS[status].label.toLowerCase()}.` : `Note ajoutée à la commande ${order.number}.`,
+        status !== order.status
+          ? `Commande ${order.number} : ${ORDER_STATUS[status].label.toLowerCase()}.`
+          : `Note ajoutée à la commande ${order.number}.`,
         res.message,
       );
     } catch (e) {
@@ -447,14 +614,28 @@ function OrderModal({
   };
 
   return (
-    <Modal show onHide={onClose} centered scrollable size="xl" dialogClassName="optm-dialog ord-dialog" contentClassName="optm-content">
+    <Modal
+      show
+      onHide={onClose}
+      centered
+      scrollable
+      size="xl"
+      dialogClassName="optm-dialog ord-dialog"
+      contentClassName="optm-content"
+    >
       <div className="optm-head">
         <span className="optm-head-icon ord-head-icon">
           <i className="bi bi-bag-check" />
         </span>
         <div className="optm-head-text">
           <span className="optm-eyebrow">
-            Commande du {created.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} à {time(order.createdAt)}
+            Commande du{" "}
+            {created.toLocaleDateString("fr-FR", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}{" "}
+            à {time(order.createdAt)}
           </span>
           <h2>
             {order.number}
@@ -463,7 +644,12 @@ function OrderModal({
             </span>
           </h2>
         </div>
-        <button type="button" className="optm-close" onClick={onClose} aria-label="Fermer">
+        <button
+          type="button"
+          className="optm-close"
+          onClick={onClose}
+          aria-label="Fermer"
+        >
           <i className="bi bi-x-lg" />
         </button>
       </div>
@@ -479,12 +665,19 @@ function OrderModal({
           <div className="ord-detail-main">
             <section className="optm-section">
               <div className="optm-label">
-                <i className="bi bi-basket" /> Articles <span className="optm-count">{order.items.length}</span>
+                <i className="bi bi-basket" /> Articles{" "}
+                <span className="optm-count">{order.items.length}</span>
               </div>
               <div className="ord-lines">
                 {order.items.map((i, k) => (
                   <div key={k} className="ord-line">
-                    <span className="ord-line-img">{i.image ? <img src={fileUrl(i.image)} alt="" /> : <i className="bi bi-image" />}</span>
+                    <span className="ord-line-img">
+                      {i.image ? (
+                        <img src={fileUrl(i.image)} alt="" />
+                      ) : (
+                        <i className="bi bi-image" />
+                      )}
+                    </span>
                     <div className="ord-line-body">
                       <strong>{i.name}</strong>
                       {Object.keys(i.options).length > 0 && (
@@ -502,7 +695,16 @@ function OrderModal({
                         </span>
                       )}
                       {i.customImageUrl && (
-                        <a className="ord-line-file" href={fileUrl(i.customImageUrl)} target="_blank" rel="noreferrer">
+                        <a
+                          className="ord-line-file"
+                          href={fileUrl(i.customImageUrl)}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            void openStoredFile(i.customImageUrl!);
+                          }}
+                        >
                           <i className="bi bi-paperclip" /> Fichier du client
                         </a>
                       )}
@@ -523,7 +725,9 @@ function OrderModal({
                 </div>
                 <div>
                   <span>Livraison</span>
-                  <span>{order.shipping ? formatPrice(order.shipping) : 'Offerte'}</span>
+                  <span>
+                    {order.shipping ? formatPrice(order.shipping) : "Offerte"}
+                  </span>
                 </div>
                 <div className="is-total">
                   <span>Total</span>
@@ -536,14 +740,18 @@ function OrderModal({
               <div className="optm-label">
                 <i className="bi bi-arrow-repeat" /> Changer le statut
               </div>
-              <div className="ord-flow" role="radiogroup" aria-label="Nouveau statut">
-                {[...ORDER_FLOW, 'cancelled' as OrderStatus].map((s) => (
+              <div
+                className="ord-flow"
+                role="radiogroup"
+                aria-label="Nouveau statut"
+              >
+                {[...ORDER_FLOW, "cancelled" as OrderStatus].map((s) => (
                   <button
                     key={s}
                     type="button"
                     role="radio"
                     aria-checked={status === s}
-                    className={`is-${s} ${status === s ? 'active' : ''}`}
+                    className={`is-${s} ${status === s ? "active" : ""}`}
                     onClick={() => setStatus(s)}
                   >
                     <i className={`bi bi-${ORDER_STATUS[s].icon}`} />
@@ -552,8 +760,17 @@ function OrderModal({
                 ))}
               </div>
               <label className="pur-field mt-3">
-                <span>Note (facultative, ajoutée à l’historique et à la variable {'{suivi}'} du message)</span>
-                <input className="optm-input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="Ex : n° de suivi Amana, client injoignable…" />
+                <span>
+                  Note (facultative, ajoutée à l’historique et à la variable{" "}
+                  {"{suivi}"} du message)
+                </span>
+                <input
+                  className="optm-input"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  maxLength={300}
+                  placeholder="Ex : n° de suivi Amana, client injoignable…"
+                />
               </label>
             </section>
           </div>
@@ -564,7 +781,9 @@ function OrderModal({
                 <i className="bi bi-person" /> Client
               </div>
               <div className="ord-client is-lg">
-                <span className="ord-avatar">{initials(order.customer.name)}</span>
+                <span className="ord-avatar">
+                  {initials(order.customer.name)}
+                </span>
                 <div className="min-w-0">
                   <strong>{order.customer.name}</strong>
                   {order.customer.email && <span>{order.customer.email}</span>}
@@ -576,7 +795,10 @@ function OrderModal({
                 </a>
                 <a
                   className="is-wa"
-                  href={whatsappLink(phoneIntl(order.customer.phone), `Bonjour ${order.customer.name}, SubliMaroc vous contacte au sujet de votre commande ${order.number}.`)}
+                  href={whatsappLink(
+                    phoneIntl(order.customer.phone),
+                    `Bonjour ${order.customer.name}, SubliMaroc vous contacte au sujet de votre commande ${order.number}.`,
+                  )}
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -592,8 +814,12 @@ function OrderModal({
               <strong>{order.customer.city}</strong>
               <p>{order.customer.address}</p>
               <span className="ord-pay">
-                <i className={`bi ${order.paymentMethod === 'cod' ? 'bi-cash' : 'bi-bank'}`} />
-                {order.paymentMethod === 'cod' ? 'Paiement à la livraison' : 'Virement bancaire'}
+                <i
+                  className={`bi ${order.paymentMethod === "cod" ? "bi-cash" : "bi-bank"}`}
+                />
+                {order.paymentMethod === "cod"
+                  ? "Paiement à la livraison"
+                  : "Virement bancaire"}
               </span>
             </div>
 
@@ -611,14 +837,16 @@ function OrderModal({
                 <i className="bi bi-whatsapp" /> Messages au client
               </div>
               {!msgs.data?.length ? (
-                <p className="mb-0">{msgs.loading ? '…' : 'Aucun message pour cette commande.'}</p>
+                <p className="mb-0">
+                  {msgs.loading ? "…" : "Aucun message pour cette commande."}
+                </p>
               ) : (
                 <div className="ord-msgs">
                   {msgs.data.map((m) => (
                     <div key={m.id} className="ord-msg">
                       <div className="ord-msg-head">
                         <strong>{MESSAGE_TITLES[m.status]}</strong>
-                        {m.state === 'sent' ? (
+                        {m.state === "sent" ? (
                           <span className="msg-state is-sent">
                             <i className="bi bi-check2-all" /> Envoyé
                           </span>
@@ -655,7 +883,11 @@ function OrderModal({
                     <div>
                       <strong>{ORDER_STATUS[h.status].label}</strong>
                       <small>
-                        {new Date(h.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} à {time(h.at)}
+                        {new Date(h.at).toLocaleDateString("fr-FR", {
+                          day: "numeric",
+                          month: "short",
+                        })}{" "}
+                        à {time(h.at)}
                       </small>
                       {h.note && <p>{h.note}</p>}
                     </div>
@@ -669,13 +901,23 @@ function OrderModal({
 
       <div className="optm-foot">
         <span className="optm-foot-info">
-          <i className="bi bi-info-circle" /> Une commande confirmée sort du stock.
+          <i className="bi bi-info-circle" /> Une commande confirmée sort du
+          stock.
         </span>
         <div className="d-flex gap-2">
-          <button type="button" className="espace-btn espace-btn-ghost" onClick={onClose}>
+          <button
+            type="button"
+            className="espace-btn espace-btn-ghost"
+            onClick={onClose}
+          >
             Fermer
           </button>
-          <button type="button" className="espace-btn espace-btn-primary" onClick={save} disabled={saving || (status === order.status && !note.trim())}>
+          <button
+            type="button"
+            className="espace-btn espace-btn-primary"
+            onClick={save}
+            disabled={saving || (status === order.status && !note.trim())}
+          >
             {saving ? <Spinner size="sm" /> : <i className="bi bi-check2" />}
             Mettre à jour
           </button>

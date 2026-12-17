@@ -1,0 +1,21 @@
+# API SubliMaroc sur Netlify (offre gratuite, sans carte bancaire).
+# Le site React est publié sur Firebase Hosting ; ici on ne compile que le serveur.
+# Variables à saisir dans Netlify (Site configuration → Environment variables), jamais ici :
+#   FIREBASE_SERVICE_ACCOUNT, CLIENT_ORIGIN, SITE_URL, WHATSAPP_NUMBER, WHATSAPP_PHONE_ID, WHATSAPP_TOKEN
+[build]
+  command = "npm run build -w server"
+  publish = "netlify/public"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["firebase-admin"]
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true

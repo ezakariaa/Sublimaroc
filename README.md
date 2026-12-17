@@ -81,12 +81,37 @@ Pour repartir de zéro en mode démo : supprimez `server/.data/`.
 
 ## Mise en production
 
+Le site et l'API sont hébergés séparément, tous deux gratuitement et sans carte bancaire :
+
+| Partie | Hébergeur | Adresse |
+|---|---|---|
+| Site React (`client/dist`) | Firebase Hosting | https://sublimaroc-927c4.web.app |
+| API Express (fonction `netlify/functions/api.mjs`) | Netlify | https://sublimaroc-api.netlify.app |
+
+**API (Netlify)** : le site Netlify est relié au dépôt GitHub. À chaque `git push` sur `main`, Netlify
+compile `server/` et redéploie la fonction (voir `netlify.toml`). Les variables se saisissent dans
+*Site configuration → Environment variables* :
+
+| Variable | Valeur |
+|---|---|
+| `FIREBASE_SERVICE_ACCOUNT` | contenu complet du fichier JSON du compte de service |
+| `CLIENT_ORIGIN` | `https://sublimaroc-927c4.web.app,https://sublimaroc-927c4.firebaseapp.com` |
+| `SITE_URL` | `https://sublimaroc-927c4.web.app` |
+| `WHATSAPP_NUMBER`, `SHIPPING_FEE`, `FREE_SHIPPING_THRESHOLD` | comme dans `server/.env` |
+| `WHATSAPP_PHONE_ID`, `WHATSAPP_TOKEN` | facultatif, envoi automatique des messages |
+
+Limites d'une fonction Netlify, déjà prises en compte : environ 6 Mo par requête et par réponse
+(les fichiers des clients de plus de 3 Mo sont envoyés et relus en plusieurs parties), 10 s par
+requête, 4 Ko pour l'ensemble des variables d'environnement.
+
+**Site (Firebase Hosting)** : l'adresse de l'API est fixée dans `client/.env.production`
+(`VITE_API_URL`), intégrée au moment du build. Pour publier :
+
 ```bash
-npm run build      # compile l'API (server/dist) et le site (client/dist)
-npm start          # l'API Node sert aussi le site compilé
+firebase deploy --only hosting     # compile le client (predeploy) puis publie client/dist
 ```
 
-Un seul service Node suffit (VPS, Render, Railway, Cloud Run…). Définissez les variables de `server/.env` et `NODE_ENV=production`. Les variables `VITE_*` du client sont intégrées **au moment du build**.
+En local, rien ne change : `npm run dev` lance l'API sur le port 4000 et Vite la relaie sur `/api`.
 
 ## Structure
 

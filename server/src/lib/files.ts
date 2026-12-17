@@ -114,3 +114,82 @@ export const fileUrlFor = (id: string) => `/api/files/${id}`;
 
 /** Identifiant contenu dans une URL /api/files/{id}, sinon null */
 export const fileIdFromUrl = (url: string) => /^\/api\/files\/([A-Za-z0-9_-]+)$/.exec(url)?.[1] ?? null;
+
+/* ------------------------------------------------------------------------------------------------
+ * Envoi et lecture par morceaux.
+ * Hébergée en fonction serverless (Netlify), l'API n'accepte qu'environ 6 Mo par requête et par
+ * réponse. Les gros fichiers des clients (STL, PDF…) passent donc en plusieurs requêtes.
+ * ---------------------------------------------------------------------------------------------- */
+
+/** Nombre de morceaux Firestore envoyés par requête : 4 × 700 Kio ≈ 2,7 Mio */
+export const PART_CHUNKS = 4;
+export const PART_BYTES = PART_CHUNKS * CHUNK_BYTES;
+/** Au-delà, GET /api/files/{id} refuse et le navigateur lit le fichier morceau par morceau */
+export const DIRECT_MAX_BYTES = 4 * 1024 * 1024;
+
+interface UploadSession {
+  name: string;
+  size: number;
+  folder: string;
+  createdAt: string;
+}
+
+const chunkCount = (size: number) => Math.max(1, Math.ceil(size / CHUNK_BYTES));
+
+/** Ouvre un envoi en plusieurs parties ; renvoie l'identifiant du futur fichier */
+export async function startUpload(name: string, size: number, folder: string) {
+  const id = newId();
+  await store.create('uploadSessions', { name: name.slice(0, 120), size, folder, createdAt: nowIso() }, id);
+  return { id, partBytes: PART_BYTES, parts: Math.ceil(size / PART_BYTES) };
+}
+
+/** Enregistre la partie n° index (PART_BYTES octets, sauf la dernière). Renvoie une erreur ou null. */
+export async function saveUploadPart(id: string, index: number, buffer: Buffer) {
+  const session = await store.get<UploadSession>('uploadSessions', id);
+  if (!session) return 'Envoi introuvable ou expiré';
+  const parts = Math.ceil(session.size / PART_BYTES);
+  if (!Number.isInteger(index) || index < 0 || index >= parts) return 'Numéro de partie invalide';
+  const expected = index === parts - 1 ? session.size - index * PART_BYTES : PART_BYTES;
+  if (buffer.length !== expected) return 'Taille de partie inattendue';
+  for (let k = 0; k * CHUNK_BYTES < buffer.length; k++) {
+    const n = index * PART_CHUNKS + k;
+    const data = buffer.subarray(k * CHUNK_BYTES, (k + 1) * CHUNK_BYTES).toString('base64');
+    await store.create('fileChunks', { fileId: id, index: n, data }, `${id}_${n}`);
+  }
+  return null;
+}
+
+/** Termine l'envoi : les métadonnées ne sont créées que si toutes les parties sont arrivées */
+export async function finishUpload(id: string): Promise<StoredFile | string> {
+  const session = await store.get<UploadSession>('uploadSessions', id);
+  if (!session) return 'Envoi introuvable ou expiré';
+  const chunks = chunkCount(session.size);
+  const present = await Promise.all(Array.from({ length: chunks }, (_, i) => store.get('fileChunks', `${id}_${i}`)));
+  if (present.some((p) => !p)) return 'Fichier incomplet : une partie manque';
+  const meta: Omit<StoredFile, 'id'> = {
+    name: session.name,
+    mime: mimeFor(session.name),
+    size: session.size,
+    folder: session.folder,
+    chunks,
+    createdAt: nowIso(),
+  };
+  await store.create('files', meta, id);
+  await store.remove('uploadSessions', id);
+  return { id, ...meta };
+}
+
+/** Métadonnées seules (sans lire le contenu) */
+export async function readFileMeta(id: string): Promise<StoredFile | null> {
+  if (!/^[A-Za-z0-9_-]{10,40}$/.test(id)) return null;
+  const meta = await store.get<StoredFile>('files', id);
+  return meta ? { ...meta, id } : null;
+}
+
+/** Un morceau du fichier, décodé */
+export async function readFileChunk(id: string, index: number): Promise<Buffer | null> {
+  const meta = await readFileMeta(id);
+  if (!meta || !Number.isInteger(index) || index < 0 || index >= meta.chunks) return null;
+  const part = await store.get<{ data: string }>('fileChunks', `${id}_${index}`);
+  return part ? Buffer.from(part.data, 'base64') : null;
+}

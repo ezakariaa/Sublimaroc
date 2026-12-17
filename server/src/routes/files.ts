@@ -1,11 +1,31 @@
 import { Router } from 'express';
-import { readFile } from '../lib/files.js';
+import { DIRECT_MAX_BYTES, readFile, readFileChunk, readFileMeta } from '../lib/files.js';
 import { HttpError } from '../middleware/errors.js';
 
 export const filesRouter = Router();
 
+/** GET /api/files/{id}/info : nom, type, taille et nombre de morceaux */
+filesRouter.get('/:id/info', async (req, res) => {
+  const meta = await readFileMeta(String(req.params.id));
+  if (!meta) throw new HttpError(404, 'Fichier introuvable');
+  res.json({ name: meta.name, mime: meta.mime, size: meta.size, chunks: meta.chunks });
+});
+
+/** GET /api/files/{id}/chunk/{n} : un morceau brut (fichiers trop gros pour une seule réponse) */
+filesRouter.get('/:id/chunk/:n', async (req, res) => {
+  const body = await readFileChunk(String(req.params.id), Number(req.params.n));
+  if (!body) throw new HttpError(404, 'Morceau introuvable');
+  res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
+  res.setHeader('Content-Type', 'application/octet-stream');
+  res.send(body);
+});
+
 /** GET /api/files/{id} : renvoie le fichier décodé depuis Firestore */
 filesRouter.get('/:id', async (req, res) => {
+  const info = await readFileMeta(String(req.params.id));
+  if (info && info.size > DIRECT_MAX_BYTES) {
+    throw new HttpError(413, 'Fichier volumineux : ouvrez-le depuis le site, il sera téléchargé en plusieurs parties');
+  }
   const file = await readFile(String(req.params.id));
   if (!file) throw new HttpError(404, 'Fichier introuvable');
   const { meta, body } = file;
