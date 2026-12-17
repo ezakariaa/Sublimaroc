@@ -18,6 +18,13 @@ const SERVICES = [
   { icon: 'printer', title: 'Papier & grand format', text: 'Cartes de visite, flyers, stickers, roll-up et bâches pour votre communication.', to: '/boutique/impression-papier' },
 ];
 
+const HERO_TILES = [
+  { icon: 'box', title: 'Impression 3D', text: 'Prototypes & pièces', to: '/impression-3d', tone: 'cyan' },
+  { icon: 'cup-hot', title: 'Sublimation', text: 'Mugs, coussins, gourdes', to: '/services', tone: 'magenta' },
+  { icon: 'person-bounding-box', title: 'Textile', text: 'T-shirts, hoodies, tote bags', to: '/services', tone: 'yellow' },
+  { icon: 'printer', title: 'Papier & grand format', text: 'Cartes, flyers, roll-up', to: '/services', tone: 'violet' },
+];
+
 export default function HomePage() {
   const meta = useMeta();
   const categories = useCategories();
@@ -42,10 +49,33 @@ export default function HomePage() {
               </p>
             </Col>
             <Col lg={6} className="d-none d-md-block">
-              <div className="hero-visual">
-                <div className="blob b1"><i className="bi bi-box" /></div>
-                <div className="blob b2"><i className="bi bi-cup-hot" /></div>
-                <div className="blob b3"><i className="bi bi-person-bounding-box" /></div>
+              <div className="hero-showcase">
+                <div className="hs-panel">
+                  <div className="hs-panel-head">
+                    <span className="hs-dots" aria-hidden>
+                      <i /> <i /> <i />
+                    </span>
+                    Nos savoir-faire
+                  </div>
+                  <div className="hs-grid">
+                    {HERO_TILES.map((t, i) => (
+                      <Link key={t.title} to={t.to} className={`hs-tile tone-${t.tone}`} style={{ animationDelay: `${0.1 + i * 0.08}s` }}>
+                        <span className="hs-icon">
+                          <i className={`bi bi-${t.icon}`} />
+                        </span>
+                        <strong>{t.title}</strong>
+                        <small>{t.text}</small>
+                        <i className="bi bi-arrow-up-right hs-go" />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+                <div className="hs-chip hs-chip-top">
+                  <i className="bi bi-lightning-charge-fill" /> Devis en 24 h
+                </div>
+                <div className="hs-chip hs-chip-bottom">
+                  <i className="bi bi-box-seam" /> Dès 1 pièce
+                </div>
               </div>
             </Col>
           </Row>
