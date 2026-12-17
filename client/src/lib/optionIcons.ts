@@ -1,0 +1,187 @@
+/**
+ * Icônes (Bootstrap Icons) proposées pour les valeurs d'options autres que les couleurs.
+ * Le nom stocké est celui de l'icône sans le préfixe « bi- » (ex : « lightbulb »).
+ */
+export const ICON_GROUPS: { title: string; icons: { name: string; label: string }[] }[] = [
+  {
+    title: 'Formes',
+    icons: [
+      { name: 'circle', label: 'Rond' },
+      { name: 'square', label: 'Carré' },
+      { name: 'app', label: 'Arrondi' },
+      { name: 'triangle', label: 'Triangle' },
+      { name: 'hexagon', label: 'Hexagone' },
+      { name: 'octagon', label: 'Octogone' },
+      { name: 'suit-diamond', label: 'Losange' },
+      { name: 'heart', label: 'Cœur' },
+      { name: 'star', label: 'Étoile' },
+      { name: 'cloud', label: 'Nuage' },
+      { name: 'moon', label: 'Lune' },
+      { name: 'flower1', label: 'Fleur' },
+    ],
+  },
+  {
+    title: 'Formats & tailles',
+    icons: [
+      { name: 'file-earmark', label: 'Feuille' },
+      { name: 'file-earmark-richtext', label: 'Affiche' },
+      { name: 'aspect-ratio', label: 'Format' },
+      { name: 'arrows-angle-expand', label: 'Grand' },
+      { name: 'arrows-angle-contract', label: 'Petit' },
+      { name: 'rulers', label: 'Dimensions' },
+      { name: 'arrows-vertical', label: 'Hauteur' },
+      { name: 'arrows', label: 'Largeur' },
+      { name: 'phone', label: 'Portrait' },
+      { name: 'phone-landscape', label: 'Paysage' },
+      { name: 'stack', label: 'Lot' },
+      { name: 'layers', label: 'Épaisseur' },
+    ],
+  },
+  {
+    title: 'Finitions & matières',
+    icons: [
+      { name: 'stars', label: 'Brillant' },
+      { name: 'brightness-high', label: 'Satiné' },
+      { name: 'circle-half', label: 'Mat' },
+      { name: 'droplet', label: 'Vernis' },
+      { name: 'gem', label: 'Premium' },
+      { name: 'magic', label: 'Effet' },
+      { name: 'tree', label: 'Bois' },
+      { name: 'cup-hot', label: 'Céramique' },
+      { name: 'cup-straw', label: 'Verre' },
+      { name: 'box', label: 'Carton' },
+      { name: 'shield-check', label: 'Résistant' },
+      { name: 'water', label: 'Étanche' },
+    ],
+  },
+  {
+    title: 'Textile & placement',
+    icons: [
+      { name: 'person-standing', label: 'Devant' },
+      { name: 'person-standing-dress', label: 'Femme' },
+      { name: 'person-arms-up', label: 'Enfant' },
+      { name: 'people', label: 'Unisexe' },
+      { name: 'arrow-left-right', label: 'Recto-verso' },
+      { name: 'arrow-repeat', label: 'Tour complet' },
+      { name: 'align-center', label: 'Centré' },
+      { name: 'align-top', label: 'Haut' },
+      { name: 'pin-angle', label: 'Poche / cœur' },
+      { name: 'scissors', label: 'Découpe' },
+      { name: 'brush', label: 'Brodé' },
+      { name: 'printer', label: 'Imprimé' },
+    ],
+  },
+  {
+    title: 'Lumière & technique',
+    icons: [
+      { name: 'lightbulb', label: 'Lumière' },
+      { name: 'lightbulb-fill', label: 'Allumé' },
+      { name: 'sun', label: 'Blanc chaud' },
+      { name: 'palette', label: 'Multicolore' },
+      { name: 'controller', label: 'Télécommande' },
+      { name: 'battery-charging', label: 'Batterie' },
+      { name: 'usb-plug', label: 'USB' },
+      { name: 'plug', label: 'Secteur' },
+      { name: 'magnet', label: 'Aimant' },
+      { name: 'key', label: 'Porte-clés' },
+      { name: 'box-seam', label: 'Emballage' },
+      { name: 'gift', label: 'Cadeau' },
+    ],
+  },
+  {
+    title: 'Divers',
+    icons: [
+      { name: 'type', label: 'Texte' },
+      { name: 'image', label: 'Photo' },
+      { name: 'qr-code', label: 'QR code' },
+      { name: 'lightning', label: 'Express' },
+      { name: 'clock', label: 'Standard' },
+      { name: 'truck', label: 'Livraison' },
+      { name: 'trophy', label: 'Trophée' },
+      { name: 'calendar-event', label: 'Événement' },
+      { name: 'briefcase', label: 'Pro' },
+      { name: 'balloon-heart', label: 'Fête' },
+      { name: 'emoji-smile', label: 'Fun' },
+      { name: 'check-circle', label: 'Oui' },
+    ],
+  },
+];
+
+export const ALL_ICONS = ICON_GROUPS.flatMap((g) => g.icons);
+
+/** Mots-clés (sans accents, minuscules) → icône suggérée */
+const KEYWORDS: [RegExp, string][] = [
+  [/\b(rond|ronde|cercle|circulaire)\b/, 'circle'],
+  [/\b(carre|carree)\b/, 'square'],
+  [/\b(arrondi|arrondis|coins? arrondis?)\b/, 'app'],
+  [/\btriangle/, 'triangle'],
+  [/\bhexagon/, 'hexagon'],
+  [/\boctogon/, 'octagon'],
+  [/\b(losange|diamant)\b/, 'suit-diamond'],
+  [/\b(coeur|love)\b/, 'heart'],
+  [/\betoile/, 'star'],
+  [/\bnuage/, 'cloud'],
+  [/\blune/, 'moon'],
+  [/\bfleur/, 'flower1'],
+  [/\b(a[0-6]|a3\+?)\b/, 'file-earmark'],
+  [/\b(affiche|poster)\b/, 'file-earmark-richtext'],
+  [/\bportrait\b/, 'phone'],
+  [/\bpaysage\b/, 'phone-landscape'],
+  [/\b(lot|pack|pieces?)\b/, 'stack'],
+  [/\b(epais|epaisseur|mm)\b/, 'layers'],
+  [/\b(brillant|glossy|brille)\b/, 'stars'],
+  [/\b(satine|soft touch)\b/, 'brightness-high'],
+  [/\bmat\b/, 'circle-half'],
+  [/\b(vernis|pellicul|laminat)/, 'droplet'],
+  [/\b(premium|luxe|or|dore|argent)\b/, 'gem'],
+  [/\b(paillete|holographique|effet|magique|phospho)/, 'magic'],
+  [/\b(bois|mdf)\b/, 'tree'],
+  [/\b(ceramique|mug|tasse)\b/, 'cup-hot'],
+  [/\b(verre|cristal)\b/, 'cup-straw'],
+  [/\b(carton|kraft)\b/, 'box'],
+  [/\b(alu|aluminium|metal|resistant|pvc|forex)\b/, 'shield-check'],
+  [/\b(etanche|vinyle|waterproof)\b/, 'water'],
+  [/\b(recto.?verso|devant.?\+?.?dos|double face)\b/, 'arrow-left-right'],
+  [/\b(devant|face|recto|poitrine)\b/, 'person-standing'],
+  [/\b(dos|verso)\b/, 'person-standing'],
+  [/\b(femme|feminin)\b/, 'person-standing-dress'],
+  [/\b(enfant|kids?|bebe)\b/, 'person-arms-up'],
+  [/\b(unisexe|homme|adulte)\b/, 'people'],
+  [/\b(360|tour complet|panoramique)\b/, 'arrow-repeat'],
+  [/\b(centre|centree)\b/, 'align-center'],
+  [/\b(poche|coeur gauche)\b/, 'pin-angle'],
+  [/\b(decoupe|contour)\b/, 'scissors'],
+  [/\b(brode|broderie)\b/, 'brush'],
+  [/\b(imprime|impression|sublimation|dtf|uv)\b/, 'printer'],
+  [/\b(multicolore|rgb|couleurs)\b/, 'palette'],
+  [/\b(blanc chaud|chaud|jaune)\b/, 'sun'],
+  [/\b(lumiere|led|lampe|eclair)\b/, 'lightbulb'],
+  [/\btelecommande/, 'controller'],
+  [/\b(batterie|rechargeable)\b/, 'battery-charging'],
+  [/\busb\b/, 'usb-plug'],
+  [/\b(secteur|prise)\b/, 'plug'],
+  [/\baimant/, 'magnet'],
+  [/\b(porte.?cles?|cle)\b/, 'key'],
+  [/\b(emballage|boite|coffret)\b/, 'box-seam'],
+  [/\b(cadeau|gift)\b/, 'gift'],
+  [/\b(texte|prenom|nom)\b/, 'type'],
+  [/\b(photo|image|logo)\b/, 'image'],
+  [/\bqr\b/, 'qr-code'],
+  [/\b(express|urgent|rapide|24 ?h)\b/, 'lightning'],
+  [/\bstandard\b/, 'clock'],
+  [/\b(grand|large)\b/, 'arrows-angle-expand'],
+  [/\b(petit|mini|small)\b/, 'arrows-angle-contract'],
+  [/\b(\d+ ?[x×] ?\d+|cm)\b/, 'rulers'],
+];
+
+const normalize = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '');
+
+/** Icône suggérée pour une valeur (ex : « Bois » → tree), ou undefined si rien ne correspond */
+export function suggestIcon(label: string): string | undefined {
+  const text = normalize(label);
+  return KEYWORDS.find(([re]) => re.test(text))?.[1];
+}

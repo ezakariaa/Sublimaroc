@@ -1,0 +1,239 @@
+import { Col, Container, Row } from 'react-bootstrap';
+import LinkButton from '../components/LinkButton';
+import { Link } from 'react-router-dom';
+import ProductCard from '../components/ProductCard';
+import Loading from '../components/Loading';
+import { fileUrl } from '../lib/api';
+import { useCategories, useFetch } from '../lib/hooks';
+import type { Product } from '../lib/types';
+import { gradientFor } from '../lib/visuals';
+import { useMeta } from '../context/MetaContext';
+import { formatPrice } from '../lib/format';
+
+const SERVICES = [
+  { icon: 'box', title: 'Impression 3D', text: 'PLA, PETG, ABS, TPU et résine. Prototypes, pièces techniques, figurines et déco.', to: '/impression-3d' },
+  { icon: 'cup-hot', title: 'Sublimation', text: 'Mugs, coussins, puzzles, gourdes et plaques photo aux couleurs éclatantes.', to: '/boutique/sublimation' },
+  { icon: 'person-bounding-box', title: 'Impression à la demande', text: 'T-shirts, hoodies, tote bags : dès 1 pièce, sans stock, impression DTF durable.', to: '/boutique/impression-demande' },
+  { icon: 'printer', title: 'Papier & grand format', text: 'Cartes de visite, flyers, stickers, roll-up et bâches pour votre communication.', to: '/boutique/impression-papier' },
+];
+
+const TESTIMONIALS = [
+  { name: 'Salma, Rabat', text: 'Mug et coussin photo reçus en 2 jours, qualité impeccable. Ma mère a adoré !' },
+  { name: 'Youssef, Casablanca', text: 'Pièces imprimées en PETG pour mon prototype, précises et livrées rapidement.' },
+  { name: 'Agence Atlas Events', text: '300 t-shirts et tote bags pour notre événement, devis rapide et rendu pro.' },
+];
+
+export default function HomePage() {
+  const meta = useMeta();
+  const categories = useCategories();
+  const featured = useFetch<Product[]>('/products?featured=1&limit=8');
+
+  return (
+    <>
+      {/* HERO */}
+      <section className="hero py-4 py-lg-5">
+        <Container className="py-lg-3">
+          <Row className="align-items-center g-5">
+            <Col lg={6}>
+              <span className="badge rounded-pill text-bg-light mb-3 px-3 py-2">
+                <i className="bi bi-geo-alt-fill text-primary me-1" /> Atelier d’impression au Maroc
+              </span>
+              <h1 className="mb-3">
+                Donnez vie à vos idées avec <span className="text-gradient">l’impression personnalisée</span>
+              </h1>
+              <p className="lead text-white-50 mb-0">
+                Impression 3D, sublimation, textile à la demande et produits personnalisés. À l’unité ou en série, livrés
+                partout au Maroc avec paiement à la livraison.
+              </p>
+            </Col>
+            <Col lg={6} className="d-none d-md-block">
+              <div className="hero-visual">
+                <div className="blob b1"><i className="bi bi-box" /></div>
+                <div className="blob b2"><i className="bi bi-cup-hot" /></div>
+                <div className="blob b3"><i className="bi bi-person-bounding-box" /></div>
+              </div>
+            </Col>
+          </Row>
+        </Container>
+      </section>
+
+      {/* RÉASSURANCE */}
+      <section className="py-4 border-bottom">
+        <Container>
+          <Row className="g-3 text-center text-md-start">
+            {[
+              ['truck', 'Livraison 24–72h', `Gratuite dès ${formatPrice(meta.freeShippingThreshold)}`],
+              ['cash-coin', 'Paiement à la livraison', 'Payez à la réception'],
+              ['brush', '100% personnalisable', 'Vos photos, textes et logos'],
+              ['award', 'Qualité professionnelle', 'Matériel et encres premium'],
+            ].map(([icon, title, text]) => (
+              <Col key={title} xs={6} md={3} className="trust-item d-md-flex align-items-center gap-3">
+                <i className={`bi bi-${icon}`} />
+                <div>
+                  <div className="fw-semibold small">{title}</div>
+                  <div className="text-muted small">{text}</div>
+                </div>
+              </Col>
+            ))}
+          </Row>
+        </Container>
+      </section>
+
+      {/* COMMENT ÇA MARCHE */}
+      <section className="py-5">
+        <Container>
+          <div className="text-center mb-5">
+            <h2 className="section-title">
+              <span className="eyebrow">Simple & rapide</span>
+              Comment ça marche ?
+            </h2>
+          </div>
+          <Row className="g-4 text-center">
+            {[
+              ['Choisissez', 'Sélectionnez un produit ou envoyez votre fichier 3D / maquette.'],
+              ['Personnalisez', 'Ajoutez votre photo, texte ou logo et choisissez vos options.'],
+              ['Validez', 'Commandez en 1 minute, sans compte. Nous confirmons par téléphone.'],
+              ['Recevez', 'Production en atelier puis livraison chez vous, paiement à la réception.'],
+            ].map(([title, text], i) => (
+              <Col key={title} md={3}>
+                <div className="step-num mb-3">{i + 1}</div>
+                <h5 className="fw-bold">{title}</h5>
+                <p className="text-muted small">{text}</p>
+              </Col>
+            ))}
+          </Row>
+        </Container>
+      </section>
+
+      {/* SERVICES */}
+      <section className="py-5 bg-soft">
+        <Container>
+          <div className="text-center mb-4">
+            <h2 className="section-title">
+              <span className="eyebrow">Nos services</span>
+              Un atelier complet, du prototype à la série
+            </h2>
+          </div>
+          <Row className="g-4">
+            {SERVICES.map((s) => (
+              <Col key={s.title} md={6} lg={3}>
+                <Link to={s.to} className="category-tile">
+                  <span className="tile-icon" style={{ background: gradientFor(s.title) }}>
+                    <i className={`bi bi-${s.icon}`} />
+                  </span>
+                  <h5 className="fw-bold">{s.title}</h5>
+                  <p className="small text-muted mb-0">{s.text}</p>
+                </Link>
+              </Col>
+            ))}
+          </Row>
+        </Container>
+      </section>
+
+      {/* CATÉGORIES */}
+      <section className="py-5">
+        <Container>
+          <div className="text-center mb-4">
+            <h2 className="section-title">
+              <span className="eyebrow">Nos univers</span>
+              Que souhaitez-vous imprimer ?
+            </h2>
+          </div>
+          <Row className="g-3 row-cols-2 row-cols-md-3 row-cols-lg-5">
+            {categories.map((c) => (
+              <Col key={c.id}>
+                <Link to={`/boutique/${c.slug}`} className={`category-tile text-center ${c.image ? 'has-photo' : ''}`}>
+                  {c.image ? (
+                    <span className="tile-photo">
+                      <img src={fileUrl(c.image)} alt="" loading="lazy" />
+                    </span>
+                  ) : (
+                    <span className="tile-icon" style={{ background: gradientFor(c.slug) }}>
+                      <i className={`bi bi-${c.icon ?? 'tag'}`} />
+                    </span>
+                  )}
+                  <div className="fw-semibold">{c.name}</div>
+                  <div className="small text-muted d-none d-md-block mt-1">{c.description}</div>
+                </Link>
+              </Col>
+            ))}
+          </Row>
+        </Container>
+      </section>
+
+      {/* PRODUITS VEDETTES */}
+      <section className="py-5 bg-soft">
+        <Container>
+          <div className="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+            <h2 className="section-title mb-0">
+              <span className="eyebrow">Best-sellers</span>
+              Produits populaires
+            </h2>
+            <Link to="/boutique" className="fw-semibold">
+              Voir tout <i className="bi bi-arrow-right" />
+            </Link>
+          </div>
+          {featured.loading ? (
+            <Loading />
+          ) : (
+            <Row className="g-3 g-md-4 row-cols-2 row-cols-md-3 row-cols-lg-4">
+              {featured.data?.map((p) => (
+                <Col key={p.id}>
+                  <ProductCard product={p} />
+                </Col>
+              ))}
+            </Row>
+          )}
+        </Container>
+      </section>
+
+      {/* CTA 3D */}
+      <section className="py-5">
+        <Container>
+          <div className="cta-band p-4 p-lg-5">
+            <Row className="align-items-center g-4">
+              <Col lg={8}>
+                <h2 className="fw-bold">Vous avez un fichier STL ?</h2>
+                <p className="mb-0 opacity-75">
+                  Déposez-le et obtenez une estimation de prix immédiate selon la matière, le remplissage et la qualité.
+                </p>
+              </Col>
+              <Col lg={4} className="text-lg-end">
+                <LinkButton to="/impression-3d" variant="light" size="lg">
+                  <i className="bi bi-upload me-2" />
+                  Estimer mon impression
+                </LinkButton>
+              </Col>
+            </Row>
+          </div>
+        </Container>
+      </section>
+
+      {/* TÉMOIGNAGES + B2B */}
+      <section className="py-5 bg-soft">
+        <Container>
+          <Row className="g-4">
+            {TESTIMONIALS.map((t) => (
+              <Col key={t.name} md={4}>
+                <div className="bg-white rounded-4 p-4 h-100 shadow-sm">
+                  <div className="text-warning mb-2">
+                    {'★★★★★'}
+                  </div>
+                  <p className="mb-3">« {t.text} »</p>
+                  <div className="small fw-semibold">{t.name}</div>
+                </div>
+              </Col>
+            ))}
+          </Row>
+          <div className="text-center mt-5">
+            <h3 className="fw-bold">Entreprises, écoles, événements</h3>
+            <p className="text-muted">Tarifs dégressifs dès 10 pièces, goodies, merchandising et signalétique.</p>
+            <LinkButton to="/devis" variant="secondary" size="lg">
+              Demander un devis professionnel
+            </LinkButton>
+          </div>
+        </Container>
+      </section>
+    </>
+  );
+}

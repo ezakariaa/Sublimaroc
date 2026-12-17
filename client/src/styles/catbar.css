@@ -1,0 +1,557 @@
+/* ---------- Barre des catégories (sous l'en-tête) ---------- */
+.catbar {
+  position: relative;
+  background: linear-gradient(180deg, #fff 0%, #fbfbfe 100%);
+  border-top: 1px solid #f0f1f6;
+  border-bottom: 1px solid #eceef4;
+}
+
+.catbar-scroller {
+  position: relative;
+}
+.catbar-list {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  padding: 0.35rem 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+.catbar-list::-webkit-scrollbar {
+  display: none;
+}
+/* fondu + flèche aux bords quand la barre défile */
+.catbar-scroller.has-left .catbar-list {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 56px);
+  mask-image: linear-gradient(90deg, transparent 0, #000 56px);
+}
+.catbar-scroller.has-right .catbar-list {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent);
+}
+.catbar-scroller.has-left.has-right .catbar-list {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent);
+}
+.catbar-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e3e6ee;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--sm-dark);
+  font-size: 0.8rem;
+  box-shadow: 0 4px 12px -4px rgba(27, 31, 59, 0.25);
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+.catbar-arrow:hover {
+  color: var(--sm-magenta);
+  border-color: var(--sm-magenta);
+}
+.catbar-arrow.is-left {
+  left: -6px;
+}
+.catbar-arrow.is-right {
+  right: -6px;
+}
+
+/* chaque catégorie : icône dans une pastille à gauche, nom à droite (2 lignes max), centrés verticalement */
+.catbar-item {
+  /* se resserre (le nom passe sur 2 lignes) mais jamais sous la largeur du mot le plus long */
+  flex: 1 1 auto;
+  min-width: min-content;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.45rem;
+  border-radius: 12px;
+  color: var(--sm-dark);
+  text-decoration: none;
+  position: relative;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+.catbar-icon {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #f1f2f7;
+  color: #4a4f6e;
+  font-size: 1rem;
+  line-height: 1;
+  transition:
+    background 0.18s,
+    color 0.18s,
+    transform 0.18s;
+}
+.catbar-icon i {
+  line-height: 1;
+}
+.catbar-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  /* 2 lignes au maximum, sans couper les mots */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.catbar-item:hover,
+.catbar-item:focus-visible {
+  background: #fdf3f8;
+  color: var(--sm-magenta);
+  outline: none;
+}
+.catbar-item:hover .catbar-icon,
+.catbar-item:focus-visible .catbar-icon {
+  background: #fde1ef;
+  color: var(--sm-magenta);
+  transform: translateY(-1px);
+}
+.catbar-item.is-open,
+.catbar-item.is-current {
+  background: #fdf3f8;
+  color: var(--sm-magenta);
+}
+.catbar-item.is-open .catbar-icon,
+.catbar-item.is-current .catbar-icon {
+  background: linear-gradient(135deg, var(--sm-magenta), #ff5aa8);
+  color: #fff;
+  box-shadow: 0 6px 14px -6px rgba(229, 25, 126, 0.7);
+}
+/* trait rose sous la catégorie ouverte */
+.catbar-item::after {
+  content: '';
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--sm-magenta);
+  transform: scaleX(0);
+  transition: transform 0.18s ease;
+}
+.catbar-item.is-open::after {
+  transform: scaleX(1);
+}
+
+/* --- panneau --- */
+.catbar-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 1029;
+  background: #fff;
+  border-top: 1px solid #eceef4;
+  box-shadow: 0 24px 40px -16px rgba(27, 31, 59, 0.22);
+  animation: catbar-in 0.16s ease-out;
+}
+@keyframes catbar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.catbar-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 2rem;
+  padding: 1.25rem 0 1.4rem;
+}
+.catbar-groups {
+  min-width: 0;
+  max-height: min(62vh, 520px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: 0.5rem;
+}
+
+/* colonnes automatiques : les titres s'enchaînent comme sur la maquette */
+.catbar-columns {
+  column-count: 3;
+  column-gap: 2rem;
+}
+.catbar-group {
+  break-inside: avoid;
+  margin-bottom: 1.15rem;
+}
+.catbar-group h3 {
+  margin: 0 0 0.5rem;
+  padding-left: 0.55rem;
+  border-left: 3px solid var(--sm-magenta);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+.catbar-group h3 a {
+  color: var(--sm-magenta);
+  text-decoration: none;
+}
+.catbar-group h3 a:hover {
+  text-decoration: underline;
+}
+.catbar-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.75rem;
+}
+.catbar-group li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.22rem 0;
+  font-size: 0.85rem;
+}
+.catbar-group li a {
+  color: #2b2f4a;
+  text-decoration: none;
+}
+.catbar-group li a:hover {
+  color: var(--sm-magenta);
+}
+.catbar-soon {
+  margin: 0;
+  padding-left: 0.75rem;
+  font-size: 0.8rem;
+  color: #9a9eb5;
+  font-style: italic;
+}
+
+.catbar-badges {
+  display: inline-flex;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+.catbar-badge {
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.catbar-badge.is-top,
+.catbar-badge.is-promo {
+  background: #ffe14d;
+  color: #6b4b00;
+}
+.catbar-badge.is-promo {
+  background: #ffd0e6;
+  color: #a10f57;
+}
+.catbar-badge.is-eco {
+  background: #2fb36b;
+  color: #fff;
+}
+
+/* encart image à droite */
+.catbar-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  border-left: 1px solid #eceef4;
+  padding-left: 1.5rem;
+}
+.catbar-visual {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  color: #fff;
+  font-size: 2.6rem;
+  margin-bottom: 0.35rem;
+}
+.catbar-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.catbar-visual:hover img {
+  transform: scale(1.04);
+}
+.catbar-aside-title {
+  font-size: 0.95rem;
+  color: var(--sm-dark);
+}
+.catbar-aside p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #6b7090;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.catbar-empty {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px dashed #d8dbe6;
+  border-radius: 12px;
+  color: #6b7090;
+  font-size: 0.86rem;
+}
+.catbar-empty > i {
+  font-size: 1.5rem;
+  color: #b9bdd0;
+}
+.catbar-empty div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.catbar-empty strong {
+  color: var(--sm-dark);
+}
+.catbar-empty a {
+  color: var(--sm-magenta);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.catbar-loading {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem 2rem;
+}
+.catbar-loading span {
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f3f4f8 0%, #fafbfd 50%, #f3f4f8 100%);
+  background-size: 200% 100%;
+  animation: catbar-shimmer 1.1s linear infinite;
+}
+@keyframes catbar-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* nombreuses catégories : pastilles et texte un peu plus petits */
+.catbar-list.is-dense .catbar-item {
+  gap: 0.35rem;
+  padding-inline: 0.3rem;
+}
+.catbar-list.is-dense .catbar-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.catbar-list.is-dense .catbar-label {
+  font-size: 0.72rem;
+}
+@media (max-width: 1399.98px) {
+  .catbar-list {
+    gap: 0.1rem;
+  }
+  .catbar-item,
+  .catbar-list.is-dense .catbar-item {
+    gap: 0.32rem;
+    padding-inline: 0.28rem;
+  }
+  .catbar-icon,
+  .catbar-list.is-dense .catbar-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+  .catbar-label {
+    font-size: 0.72rem;
+  }
+  .catbar-grid {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+}
+
+/* --- tablette et mobile : bande qui défile horizontalement, sans panneau --- */
+@media (max-width: 1199.98px) {
+  .catbar-arrow {
+    display: none; /* au doigt, la bande défile toute seule */
+  }
+  .catbar-list {
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 0.4rem;
+    padding: 0.45rem 0;
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .catbar-list::-webkit-scrollbar {
+    display: none;
+  }
+  .catbar-item {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.22rem 0.75rem 0.22rem 0.25rem;
+    border: 1px solid #eceef4;
+    border-radius: 999px;
+    background: #fff;
+    white-space: nowrap;
+  }
+  .catbar-item:last-child {
+    margin-right: 2rem;
+  }
+  .catbar-icon,
+  .catbar-list.is-dense .catbar-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+  }
+  .catbar-label,
+  .catbar-list.is-dense .catbar-label {
+    display: inline;
+    font-size: 0.78rem;
+  }
+  .catbar-item::after {
+    display: none;
+  }
+  .catbar-item.is-current {
+    border-color: var(--sm-magenta);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catbar-panel,
+  .catbar-loading span {
+    animation: none;
+  }
+}
+
+/* ---------- Affichage au survol de « Services » ---------- */
+.catbar.is-floating {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 1030;
+  box-shadow: 0 14px 28px -18px rgba(27, 31, 59, 0.35);
+  animation: catbar-drop 0.16s ease-out;
+}
+@keyframes catbar-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.services-link {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.35rem;
+}
+.services-chevron {
+  font-size: 0.7rem;
+  transition: transform 0.2s ease;
+}
+.main-nav .services-link.is-bar-open {
+  color: var(--sm-magenta);
+}
+.services-link.is-bar-open .services-chevron {
+  transform: rotate(180deg);
+}
+@media (max-width: 1199.98px) {
+  .services-chevron {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catbar.is-floating {
+    animation: none;
+  }
+}
+
+/* bouton « Demander un devis 3D » (panneau Impression 3D) */
+.catbar-cta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.45rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--sm-magenta), #ff5aa8);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 10px 20px -12px rgba(229, 25, 126, 0.8);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.catbar-cta:hover {
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 24px -12px rgba(229, 25, 126, 0.9);
+}
+.catbar-cta > i {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 1rem;
+}
+.catbar-cta > span {
+  min-width: 0;
+}
+.catbar-cta strong {
+  display: block;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.catbar-cta small {
+  display: block;
+  font-size: 0.68rem;
+  line-height: 1.25;
+  opacity: 0.85;
+}
+
+/* formulaire de devis : rappel de la catégorie choisie */
+.quote-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  background: #fdf0f7;
+  color: var(--sm-dark);
+  font-size: 0.88rem;
+}
+.quote-category i,
+.quote-category strong {
+  color: var(--sm-magenta);
+}
