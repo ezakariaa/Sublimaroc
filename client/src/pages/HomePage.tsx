@@ -2,6 +2,7 @@ import { Col, Container, Row } from 'react-bootstrap';
 import LinkButton from '../components/LinkButton';
 import { Link } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
+import ReviewsSection from '../components/ReviewsSection';
 import Loading from '../components/Loading';
 import { fileUrl } from '../lib/api';
 import { useCategories, useFetch } from '../lib/hooks';
@@ -15,12 +16,6 @@ const SERVICES = [
   { icon: 'cup-hot', title: 'Sublimation', text: 'Mugs, coussins, puzzles, gourdes et plaques photo aux couleurs éclatantes.', to: '/boutique/sublimation' },
   { icon: 'person-bounding-box', title: 'Impression à la demande', text: 'T-shirts, hoodies, tote bags : dès 1 pièce, sans stock, impression DTF durable.', to: '/boutique/impression-demande' },
   { icon: 'printer', title: 'Papier & grand format', text: 'Cartes de visite, flyers, stickers, roll-up et bâches pour votre communication.', to: '/boutique/impression-papier' },
-];
-
-const TESTIMONIALS = [
-  { name: 'Salma, Rabat', text: 'Mug et coussin photo reçus en 2 jours, qualité impeccable. Ma mère a adoré !' },
-  { name: 'Youssef, Casablanca', text: 'Pièces imprimées en PETG pour mon prototype, précises et livrées rapidement.' },
-  { name: 'Agence Atlas Events', text: '300 t-shirts et tote bags pour notre événement, devis rapide et rendu pro.' },
 ];
 
 export default function HomePage() {
@@ -209,23 +204,13 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* TÉMOIGNAGES + B2B */}
+      {/* AVIS CLIENTS */}
+      <ReviewsSection />
+
+      {/* B2B */}
       <section className="py-5 bg-soft">
         <Container>
-          <Row className="g-4">
-            {TESTIMONIALS.map((t) => (
-              <Col key={t.name} md={4}>
-                <div className="bg-white rounded-4 p-4 h-100 shadow-sm">
-                  <div className="text-warning mb-2">
-                    {'★★★★★'}
-                  </div>
-                  <p className="mb-3">« {t.text} »</p>
-                  <div className="small fw-semibold">{t.name}</div>
-                </div>
-              </Col>
-            ))}
-          </Row>
-          <div className="text-center mt-5">
+          <div className="text-center">
             <h3 className="fw-bold">Entreprises, écoles, événements</h3>
             <p className="text-muted">Tarifs dégressifs dès 10 pièces, goodies, merchandising et signalétique.</p>
             <LinkButton to="/devis" variant="secondary" size="lg">

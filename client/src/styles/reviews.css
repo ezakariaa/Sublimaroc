@@ -1,0 +1,186 @@
+/* ================= Section avis clients (accueil) ================= */
+.rv-section {
+  padding: 4rem 0 3.5rem;
+  background:
+    radial-gradient(60% 80% at 10% 0%, rgba(14, 165, 233, 0.08), transparent 70%),
+    radial-gradient(50% 70% at 90% 100%, rgba(16, 185, 129, 0.08), transparent 70%),
+    #f8fafc;
+  overflow: hidden;
+}
+
+.rv-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.rv-score strong {
+  color: #0f172a;
+}
+.rv-score > span:last-child {
+  color: #64748b;
+}
+
+.rv-stars {
+  display: inline-flex;
+  gap: 0.15rem;
+  color: #f59e0b;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+.rv-stars .is-off {
+  color: #e2e8f0;
+}
+
+/* --- rangées défilantes --- */
+.rv-rows {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 2.25rem;
+}
+.rv-row {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.rv-track {
+  display: flex;
+  width: max-content;
+  animation: rv-scroll 70s linear infinite;
+}
+.rv-track.is-reverse {
+  animation-direction: reverse;
+  animation-duration: 80s;
+}
+.rv-row:hover .rv-track {
+  animation-play-state: paused;
+}
+@keyframes rv-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.rv-slot {
+  padding: 0.35rem 0.6rem;
+  display: flex;
+}
+
+/* --- carte --- */
+.rv-card {
+  width: 330px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.4rem 1.5rem;
+  background: #fff;
+  border: 1px solid #e8edf3;
+  border-radius: 1rem;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  text-align: left;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.rv-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09);
+}
+.rv-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.rv-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.rv-tag.tone-pink {
+  background: #fdf2f8;
+  color: #be185d;
+}
+.rv-tag.tone-violet {
+  background: #f3e8ff;
+  color: #7c3aed;
+}
+.rv-tag.tone-blue {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+.rv-tag.tone-green {
+  background: #dcfce7;
+  color: #15803d;
+}
+.rv-tag.tone-orange {
+  background: #ffedd5;
+  color: #c2410c;
+}
+.rv-tag.tone-cyan {
+  background: #cffafe;
+  color: #0e7490;
+}
+.rv-text {
+  flex: 1;
+  margin: 0;
+  color: #334155;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.rv-author {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.rv-avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.rv-author strong {
+  display: block;
+  color: #0f172a;
+  font-size: 0.95rem;
+}
+.rv-author small {
+  display: block;
+  color: #94a3b8;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 575px) {
+  .rv-card {
+    width: 280px;
+    padding: 1.2rem;
+  }
+  .rv-row {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* Sans animation : les rangées se font défiler à la main */
+@media (prefers-reduced-motion: reduce) {
+  .rv-row {
+    overflow-x: auto;
+  }
+  .rv-track {
+    animation: none;
+  }
+}
