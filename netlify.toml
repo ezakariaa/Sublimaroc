@@ -6,6 +6,9 @@
   command = "npm run build -w server"
   publish = "netlify/public"
   functions = "netlify/functions"
+  # Chaque déploiement consomme des crédits : on ne redéploie l'API que si elle a changé
+  # (les modifications du site React seul sont publiées sur Firebase, pas ici).
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- server netlify netlify.toml package.json package-lock.json"
 
 [build.environment]
   NODE_VERSION = "22"
