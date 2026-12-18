@@ -145,17 +145,6 @@ export default function EspacePage() {
         badge: s?.stockAlerts ? `${s.stockAlerts} alerte${s.stockAlerts > 1 ? 's' : ''}` : s?.stockItems ? `${s.stockItems} article${s.stockItems > 1 ? 's' : ''}` : undefined,
         to: '/admin/stock',
       },
-      {
-        icon: 'bi-truck',
-        title: 'Transporteurs & livraison',
-        text: 'Transporteurs et prix de livraison par zone et par ville, délais et livraison gratuite.',
-        badge: s?.carriersActive
-          ? `${s.carriersActive} actif${s.carriersActive > 1 ? 's' : ''}`
-          : s?.carriersCount
-            ? plural(s.carriersCount, 'transporteur')
-            : undefined,
-        to: '/admin/livraison',
-      },
     ],
     catalog: [
       {
@@ -202,6 +191,17 @@ export default function EspacePage() {
         text: 'Messages envoyés au client à chaque étape : confirmation, production, expédition, livraison.',
         badge: s?.messagesToSend ? `${s.messagesToSend} à envoyer` : s?.messagesSent ? plural(s.messagesSent, 'envoyé') : undefined,
         to: '/admin/messages',
+      },
+      {
+        icon: 'bi-truck',
+        title: 'Transporteurs & livraison',
+        text: 'Transporteurs et prix de livraison par zone et par ville, délais et livraison gratuite.',
+        badge: s?.carriersActive
+          ? `${s.carriersActive} actif${s.carriersActive > 1 ? 's' : ''}`
+          : s?.carriersCount
+            ? plural(s.carriersCount, 'transporteur')
+            : undefined,
+        to: '/admin/livraison',
       },
     ],
   } satisfies Record<string, Shortcut[]>;
