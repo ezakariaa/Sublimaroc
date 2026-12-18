@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Accordion, Badge } from 'react-bootstrap';
 import { Link, Navigate } from 'react-router-dom';
 import Loading from '../../components/Loading';
+import { InvoicePreview } from '../../components/InvoicePreview';
 import OrderTimeline from '../../components/OrderTimeline';
 import { EspacePage } from '../../components/espace/EspaceUI';
 import { useAuth } from '../../context/AuthContext';
@@ -11,6 +13,7 @@ import type { Order } from '../../lib/types';
 export default function MyOrdersPage() {
   const { user, loading } = useAuth();
   const orders = useFetch<Order[]>(user ? '/orders/mine' : null);
+  const [invoice, setInvoice] = useState<Order | null>(null);
 
   if (loading) return <Loading />;
   if (!user) return <Navigate to="/connexion" state={{ from: '/espace/commandes' }} replace />;
@@ -63,12 +66,20 @@ export default function MyOrdersPage() {
                     </span>
                     <span>{o.shipping ? formatPrice(o.shipping) : 'Livraison offerte'}</span>
                   </div>
+                  {o.status !== 'cancelled' && (
+                    <div className="mt-3">
+                      <button type="button" className="espace-btn espace-btn-ghost" onClick={() => setInvoice(o)}>
+                        <i className="bi bi-file-earmark-pdf" /> Voir la facture
+                      </button>
+                    </div>
+                  )}
                 </Accordion.Body>
               </Accordion.Item>
             ))}
           </Accordion>
         )}
       </div>
+      <InvoicePreview order={invoice} onHide={() => setInvoice(null)} />
     </EspacePage>
   );
 }

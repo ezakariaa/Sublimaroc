@@ -54,7 +54,7 @@
 .ord-table .ord-col-items { width: 29%; }
 .ord-table .ord-col-total { width: 13%; }
 .ord-table .ord-col-status { width: 13%; }
-.ord-table .ord-col-actions { width: 132px; }
+.ord-table .ord-col-actions { width: 168px; }
 .ord-table tbody td {
   padding-top: 0.8rem;
   padding-bottom: 0.8rem;
@@ -881,4 +881,89 @@
 }
 .ord-notice .msg-send {
   margin-left: auto;
+}
+
+/* ================= Facture PDF ================= */
+.ord-invoice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+  margin-right: 0.5rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 50px;
+  border: 1px solid var(--sm-border);
+  background: var(--sm-surface);
+  color: var(--sm-text);
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+.ord-invoice-btn:hover {
+  border-color: #e5197e;
+  color: #e5197e;
+}
+.opt-action.ord-invoice:hover {
+  color: #dc2626;
+}
+
+.invoice-modal .modal-content {
+  border: 0;
+  border-radius: 1.1rem;
+  overflow: hidden;
+}
+.invoice-head {
+  gap: 0.85rem;
+  background: var(--sm-surface);
+  border-bottom: 1px solid var(--sm-border);
+}
+.invoice-head-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  color: #fff;
+  background: linear-gradient(135deg, #e5197e, #f0479b);
+  flex-shrink: 0;
+}
+.invoice-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e5197e;
+}
+.invoice-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+}
+.invoice-body {
+  padding: 0;
+  background: #525659;
+}
+.invoice-frame {
+  display: block;
+  width: 100%;
+  height: min(75vh, 900px);
+  border: 0;
+}
+.invoice-mobile {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: #fff;
+}
+.invoice-mobile i {
+  font-size: 3rem;
+  color: #f0479b;
+}
+.invoice-mobile p {
+  margin: 0.75rem 0 0;
+}
+.invoice-foot {
+  gap: 0.5rem;
+  background: var(--sm-surface);
+  border-top: 1px solid var(--sm-border);
 }

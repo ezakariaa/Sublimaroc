@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Card, Container } from 'react-bootstrap';
+import { InvoicePreview } from '../components/InvoicePreview';
 import LinkButton from '../components/LinkButton';
 import { useLocation, useParams } from 'react-router-dom';
 import { useMeta } from '../context/MetaContext';
@@ -9,6 +11,7 @@ export default function OrderConfirmationPage() {
   const { number } = useParams();
   const order = (useLocation().state as { order?: Order } | null)?.order;
   const meta = useMeta();
+  const [invoice, setInvoice] = useState(false);
 
   return (
     <Container className="py-5" style={{ maxWidth: 720 }}>
@@ -56,6 +59,12 @@ export default function OrderConfirmationPage() {
           <i className="bi bi-whatsapp me-1" />
           Confirmer sur WhatsApp
         </a>
+        {order && (
+          <button type="button" className="btn btn-outline-primary" onClick={() => setInvoice(true)}>
+            <i className="bi bi-file-earmark-pdf me-1" />
+            Voir la facture
+          </button>
+        )}
         <LinkButton to={`/suivi?number=${number}`} variant="outline-secondary">
           Suivre ma commande
         </LinkButton>
@@ -63,6 +72,7 @@ export default function OrderConfirmationPage() {
           Continuer mes achats
         </LinkButton>
       </div>
+      <InvoicePreview order={invoice ? order ?? null : null} onHide={() => setInvoice(false)} />
     </Container>
   );
 }

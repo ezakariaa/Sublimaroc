@@ -9,6 +9,7 @@ import {
   whatsappLink,
 } from "../../lib/format";
 import { MESSAGE_TITLES, sendByWhatsApp } from "../../lib/messages";
+import { InvoicePreview } from "../../components/InvoicePreview";
 import type { CustomerMessage, Order, OrderStatus } from "../../lib/types";
 
 type Filter = OrderStatus | "all" | "active";
@@ -66,6 +67,7 @@ export default function AdminOrders() {
   const [filter, setFilter] = useState<Filter>("all");
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<Order | null>(null);
+  const [invoice, setInvoice] = useState<Order | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -526,6 +528,15 @@ export default function AdminOrders() {
                                   </a>
                                   <button
                                     type="button"
+                                    className="opt-action ord-invoice"
+                                    onClick={() => setInvoice(o)}
+                                    title="Aperçu de la facture"
+                                    aria-label={`Facture de la commande ${o.number}`}
+                                  >
+                                    <i className="bi bi-file-earmark-pdf" />
+                                  </button>
+                                  <button
+                                    type="button"
                                     className="opt-action"
                                     onClick={() => setSelected(o)}
                                     title="Détail"
@@ -565,6 +576,7 @@ export default function AdminOrders() {
         <OrderModal
           order={selected}
           onClose={() => setSelected(null)}
+          onInvoice={() => setInvoice(selected)}
           onUpdated={(text, message) => {
             setSelected(null);
             afterStatus(text, message);
@@ -572,6 +584,7 @@ export default function AdminOrders() {
           }}
         />
       )}
+      <InvoicePreview order={invoice} onHide={() => setInvoice(null)} />
     </div>
   );
 }
@@ -579,10 +592,12 @@ export default function AdminOrders() {
 function OrderModal({
   order,
   onClose,
+  onInvoice,
   onUpdated,
 }: {
   order: Order;
   onClose: () => void;
+  onInvoice: () => void;
   onUpdated: (text: string, message: CustomerMessage | null) => void;
 }) {
   const msgs = useFetch<CustomerMessage[]>(`/messages?orderId=${order.id}`);
@@ -644,6 +659,14 @@ function OrderModal({
             </span>
           </h2>
         </div>
+        <button
+          type="button"
+          className="ord-invoice-btn"
+          onClick={onInvoice}
+          title="Aperçu de la facture PDF"
+        >
+          <i className="bi bi-file-earmark-pdf" /> Facture
+        </button>
         <button
           type="button"
           className="optm-close"

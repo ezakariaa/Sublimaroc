@@ -125,7 +125,6 @@ export default function Header() {
           </div>
           <Navbar.Collapse id="main-nav">
             <Nav className="ms-xl-4 me-auto">
-              <MegaMenu config={SHOP_MENU} onNavigate={close} />
               <Nav.Link
                 as={NavLink}
                 to="/services"
@@ -137,6 +136,7 @@ export default function Header() {
               >
                 Services <i className="bi bi-chevron-down services-chevron" />
               </Nav.Link>
+              <MegaMenu config={SHOP_MENU} onNavigate={close} />
               <Nav.Link as={NavLink} to="/devis" onClick={close}>
                 Devis pro
               </Nav.Link>
