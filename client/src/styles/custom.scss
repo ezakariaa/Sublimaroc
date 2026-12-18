@@ -109,6 +109,53 @@ body {
   }
 }
 
+/* Animations du texte du hero */
+.hero-in {
+  display: inline-block;
+  animation: hero-fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+p.hero-in {
+  display: block;
+}
+.hero-title .hw {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em; /* garde les jambages (p, q) visibles */
+  margin-bottom: -0.08em;
+}
+.hero-title .hw-in {
+  display: inline-block;
+  animation: hero-word 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  &.is-grad {
+    background: linear-gradient(90deg, var(--sm-cyan), var(--sm-magenta), var(--sm-yellow), var(--sm-magenta), var(--sm-cyan));
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation:
+      hero-word 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+      hero-flow 9s linear 1.2s infinite;
+  }
+}
+@keyframes hero-word {
+  from { transform: translateY(105%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes hero-fade-up {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes hero-flow {
+  from { background-position: 0% 50%; }
+  to { background-position: 300% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-in,
+  .hero-title .hw-in,
+  .hero-title .hw-in.is-grad { animation: none; }
+}
+
 .hero-showcase {
   position: relative;
   max-width: 500px;

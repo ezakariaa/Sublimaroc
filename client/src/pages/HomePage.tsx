@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Col, Container, Row } from 'react-bootstrap';
 import LinkButton from '../components/LinkButton';
 import { Link } from 'react-router-dom';
@@ -16,6 +17,12 @@ const SERVICES = [
   { icon: 'cup-hot', title: 'Sublimation', text: 'Mugs, coussins, puzzles, gourdes et plaques photo aux couleurs éclatantes.', to: '/boutique/sublimation' },
   { icon: 'person-bounding-box', title: 'Impression à la demande', text: 'T-shirts, hoodies, tote bags : dès 1 pièce, sans stock, impression DTF durable.', to: '/boutique/impression-demande' },
   { icon: 'printer', title: 'Papier & grand format', text: 'Cartes de visite, flyers, stickers, roll-up et bâches pour votre communication.', to: '/boutique/impression-papier' },
+];
+
+const HERO_WORDS = [
+  ...'Donnez vie à vos idées avec'.split(' ').map((text) => ({ text, grad: false })),
+  { text: 'l’impression', grad: true },
+  { text: 'personnalisée', grad: true },
 ];
 
 const HERO_TILES = [
@@ -37,13 +44,21 @@ export default function HomePage() {
         <Container className="py-lg-3">
           <Row className="align-items-center g-5">
             <Col lg={6}>
-              <span className="badge rounded-pill text-bg-light mb-3 px-3 py-2">
+              <span className="badge rounded-pill text-bg-light mb-3 px-3 py-2 hero-in" style={{ animationDelay: '0s' }}>
                 <i className="bi bi-geo-alt-fill text-primary me-1" /> Atelier d’impression au Maroc
               </span>
-              <h1 className="mb-3">
-                Donnez vie à vos idées avec <span className="text-gradient">l’impression personnalisée</span>
+              <h1 className="mb-3 hero-title" aria-label="Donnez vie à vos idées avec l’impression personnalisée">
+                {HERO_WORDS.map((w, i) => (
+                  <Fragment key={i}>
+                    <span className="hw" aria-hidden>
+                      <span className={`hw-in${w.grad ? ' is-grad' : ''}`} style={{ animationDelay: `${0.15 + i * 0.09}s` }}>
+                        {w.text}
+                      </span>
+                    </span>{' '}
+                  </Fragment>
+                ))}
               </h1>
-              <p className="lead text-white-50 mb-0">
+              <p className="lead text-white-50 mb-0 hero-in" style={{ animationDelay: '0.85s' }}>
                 Impression 3D, sublimation, textile à la demande et produits personnalisés. À l’unité ou en série, livrés
                 partout au Maroc avec paiement à la livraison.
               </p>
