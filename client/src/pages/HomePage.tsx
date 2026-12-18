@@ -13,10 +13,10 @@ import { useMeta } from '../context/MetaContext';
 import { formatPrice } from '../lib/format';
 
 const SERVICES = [
-  { icon: 'box', title: 'Impression 3D', text: 'PLA, PETG, ABS, TPU et résine. Prototypes, pièces techniques, figurines et déco.', to: '/impression-3d' },
-  { icon: 'cup-hot', title: 'Sublimation', text: 'Mugs, coussins, puzzles, gourdes et plaques photo aux couleurs éclatantes.', to: '/boutique/sublimation' },
-  { icon: 'person-bounding-box', title: 'Impression à la demande', text: 'T-shirts, hoodies, tote bags : dès 1 pièce, sans stock, impression DTF durable.', to: '/boutique/impression-demande' },
   { icon: 'printer', title: 'Papier & grand format', text: 'Cartes de visite, flyers, stickers, roll-up et bâches pour votre communication.', to: '/boutique/impression-papier' },
+  { icon: 'person-bounding-box', title: 'Impression à la demande', text: 'T-shirts, hoodies, tote bags : dès 1 pièce, sans stock, impression DTF durable.', to: '/boutique/impression-demande' },
+  { icon: 'cup-hot', title: 'Sublimation', text: 'Mugs, coussins, puzzles, gourdes et plaques photo aux couleurs éclatantes.', to: '/boutique/sublimation' },
+  { icon: 'box', title: 'Impression 3D', text: 'PLA, PETG, ABS, TPU et résine. Prototypes, pièces techniques, figurines et déco.', to: '/impression-3d' },
 ];
 
 export default function HomePage() {
