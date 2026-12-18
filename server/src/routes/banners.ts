@@ -19,6 +19,13 @@ const bannerSchema = z.object({
   title: z.string().trim().min(1, 'Le titre est obligatoire').max(120),
   highlight: text(80),
   description: text(320),
+  /** Prix affiché sur la bannière (facultatif : null = pas de prix) */
+  price: z.number().min(0).max(1_000_000).nullable().default(null),
+  priceMode: z.enum(['from', 'quantity', 'unit', 'm2', 'fixed', 'custom']).default('from'),
+  /** Unité libre quand priceMode = custom (« 100 cartes », « ml »…) */
+  priceUnit: text(24),
+  /** Précision sous le prix (« livraison comprise », « dès 50 pièces »…) */
+  priceNote: text(70),
   image: z
     .string()
     .trim()

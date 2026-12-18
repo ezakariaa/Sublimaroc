@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Modal, Spinner } from 'react-bootstrap';
-import { BannerText, DEFAULT_BANNER, bannerBackground } from '../../components/HeroBanner';
+import { BannerText, DEFAULT_BANNER, PRICE_MODES, bannerBackground } from '../../components/HeroBanner';
 import { api, fileUrl } from '../../lib/api';
 import type { HeroBanner } from '../../lib/types';
 
@@ -17,7 +17,15 @@ interface Props {
   onSaved: (created: boolean) => void;
 }
 
-const LIMITS = { tag: 60, title: 120, highlight: 80, description: 320 } as const;
+const LIMITS = { tag: 60, title: 120, highlight: 80, description: 320, priceUnit: 24, priceNote: 70 } as const;
+
+const NO_PRICE = { price: null, priceMode: 'from' as const, priceUnit: '', priceNote: '' };
+
+/** « 2,50 » → 2.5 ; vide → null ; illisible → NaN */
+const parseAmount = (v: string) => {
+  const t = v.replace(/\s/g, '').replace(',', '.');
+  return t === '' ? null : Number(t);
+};
 
 function Counter({ value, max }: { value: string; max: number }) {
   return <span className={`cat-counter ${value.length > max - 15 ? 'is-warn' : ''}`}>{value.length}/{max}</span>;
@@ -28,11 +36,13 @@ export default function BannerFormModal({ banner, nextOrder, prefill, onClose, o
   const [draft, setDraft] = useState<Draft>(() => {
     if (banner) {
       const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = banner;
-      return rest;
+      return { ...NO_PRICE, ...rest };
     }
     const base = prefill ? DEFAULT_BANNER : { tag: '', title: '', highlight: '', description: '', image: '', overlay: 55 };
-    return { ...base, active: true, order: nextOrder };
+    return { ...NO_PRICE, ...base, active: true, order: nextOrder };
   });
+  // Montant saisi tel quel (virgule acceptée), converti à l'enregistrement
+  const [priceText, setPriceText] = useState(() => (banner?.price != null ? String(banner.price).replace('.', ',') : ''));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -64,12 +74,24 @@ export default function BannerFormModal({ banner, nextOrder, prefill, onClose, o
       setError('Saisissez au moins le titre 1.');
       return;
     }
+    const amount = parseAmount(priceText);
+    if (amount !== null && (Number.isNaN(amount) || amount < 0)) {
+      setError('Prix invalide : saisissez un nombre, par exemple 49 ou 2,50.');
+      return;
+    }
+    if (amount !== null && draft.priceMode === 'custom' && !draft.priceUnit.trim()) {
+      setError('Précisez l’unité du prix (ex : 100 cartes, ml).');
+      return;
+    }
     const payload = {
       ...draft,
       tag: draft.tag.trim(),
       title: draft.title.trim(),
       highlight: draft.highlight.trim(),
       description: draft.description.trim(),
+      price: amount,
+      priceUnit: draft.priceUnit.trim(),
+      priceNote: draft.priceNote.trim(),
     };
     setSaving(true);
     try {
@@ -82,8 +104,10 @@ export default function BannerFormModal({ banner, nextOrder, prefill, onClose, o
     }
   };
 
+  const previewAmount = parseAmount(priceText);
   const preview = {
     ...draft,
+    price: previewAmount !== null && !Number.isNaN(previewAmount) ? previewAmount : null,
     title: draft.title.trim() || 'Titre 1',
     highlight: draft.highlight.trim(),
   };
@@ -186,11 +210,75 @@ export default function BannerFormModal({ banner, nextOrder, prefill, onClose, o
             </div>
           </section>
 
-          {/* 2. Image de fond */}
+          {/* 2. Prix */}
           <section className="optm-section">
             <div className="optm-label-row">
               <div className="optm-label">
-                <span className="optm-step">2</span> Image de fond <span className="cat-optional">facultative</span>
+                <span className="optm-step">2</span> Prix <span className="cat-optional">facultatif</span>
+              </div>
+              <span className="pfm-hint-inline">Laissez le montant vide : aucun prix ne s’affiche.</span>
+            </div>
+            <div className="bn-price">
+              <div className="bn-price-row">
+                <label className="bn-amount">
+                  <span>Montant</span>
+                  <span className="bn-amount-input">
+                    <input inputMode="decimal" placeholder="ex : 49 ou 2,50" value={priceText} onChange={(e) => setPriceText(e.target.value)} />
+                    <em>DH</em>
+                  </span>
+                </label>
+                {priceText.trim() !== '' && (
+                  <button type="button" className="bn-price-clear" onClick={() => setPriceText('')}>
+                    <i className="bi bi-x-circle" /> Retirer le prix
+                  </button>
+                )}
+              </div>
+              <div className="bn-modes" role="radiogroup" aria-label="Affichage du prix">
+                {PRICE_MODES.map((m) => (
+                  <button
+                    key={m.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={draft.priceMode === m.key}
+                    className={`bn-mode ${draft.priceMode === m.key ? 'is-on' : ''}`}
+                    onClick={() => set('priceMode', m.key)}
+                  >
+                    <i className={`bi ${m.icon}`} />
+                    <strong>{m.label}</strong>
+                    <small>{m.key === 'custom' ? '49 DH / votre unité' : [m.prefix, '49 DH', m.suffix].filter(Boolean).join(' ')}</small>
+                  </button>
+                ))}
+              </div>
+              {draft.priceMode === 'custom' && (
+                <label className="bn-field">
+                  <span className="bn-field-head">
+                    Unité <small>affichée après « / »</small>
+                    <Counter value={draft.priceUnit} max={LIMITS.priceUnit} />
+                  </span>
+                  <input className="optm-input" maxLength={LIMITS.priceUnit} placeholder="ex : 100 cartes, ml, mètre" value={draft.priceUnit} onChange={(e) => set('priceUnit', e.target.value)} />
+                </label>
+              )}
+              <label className="bn-field">
+                <span className="bn-field-head">
+                  Précision <small>petite ligne sous le prix</small>
+                  <Counter value={draft.priceNote} max={LIMITS.priceNote} />
+                </span>
+                <input
+                  className="optm-input"
+                  maxLength={LIMITS.priceNote}
+                  placeholder={draft.priceMode === 'quantity' ? 'Par défaut : Prix dégressif selon la quantité' : 'ex : TTC, livraison comprise, dès 50 pièces'}
+                  value={draft.priceNote}
+                  onChange={(e) => set('priceNote', e.target.value)}
+                />
+              </label>
+            </div>
+          </section>
+
+          {/* 3. Image de fond */}
+          <section className="optm-section">
+            <div className="optm-label-row">
+              <div className="optm-label">
+                <span className="optm-step">3</span> Image de fond <span className="cat-optional">facultative</span>
               </div>
               <span className="pfm-hint-inline">Sans image, le fond actuel (bleu nuit et halos colorés) est gardé.</span>
             </div>
@@ -239,10 +327,10 @@ export default function BannerFormModal({ banner, nextOrder, prefill, onClose, o
             )}
           </section>
 
-          {/* 3. Publication */}
+          {/* 4. Publication */}
           <section className="optm-section">
             <div className="optm-label">
-              <span className="optm-step">3</span> Publication
+              <span className="optm-step">4</span> Publication
             </div>
             <div className="cat-publish">
               <button type="button" role="switch" aria-checked={draft.active} className={`cat-visibility ${draft.active ? 'is-on' : ''}`} onClick={() => set('active', !draft.active)}>

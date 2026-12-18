@@ -367,3 +367,207 @@
     min-height: 400px;
   }
 }
+
+/* ================= Prix sur la bannière ================= */
+.hero-price {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 1.5rem;
+  padding: 0.75rem 1.3rem 0.75rem 0.8rem;
+  border-radius: 1.1rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+}
+.hp-icon {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 0.85rem;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--sm-magenta), #8b2bd6);
+  box-shadow: 0 8px 18px rgba(229, 25, 126, 0.4);
+}
+.hp-body {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.hp-prefix {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 0.2rem;
+}
+.hp-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  color: #fff;
+}
+.hp-amount strong {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.hp-cur {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--sm-yellow);
+}
+.hp-unit {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+  margin-left: 0.1rem;
+}
+.hp-note {
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+@media (max-width: 575.98px) {
+  .hero-price {
+    margin-top: 1.1rem;
+  }
+  .hp-amount strong {
+    font-size: 1.6rem;
+  }
+}
+/* aperçus admin : encart plus petit */
+.bn-preview .hero-price {
+  margin-top: 1rem;
+}
+
+/* ================= Admin : saisie du prix ================= */
+.bn-price {
+  display: grid;
+  gap: 0.9rem;
+}
+.bn-price-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.bn-amount {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+.bn-amount-input {
+  display: flex;
+  align-items: center;
+  width: 220px;
+  border: 1px solid #dbe3ec;
+  border-radius: 0.75rem;
+  background: #fff;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.bn-amount-input:focus-within {
+  border-color: var(--sm-magenta);
+  box-shadow: 0 0 0 3px rgba(229, 25, 126, 0.12);
+}
+.bn-amount-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  padding: 0.65rem 0.85rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.bn-amount-input em {
+  font-style: normal;
+  font-weight: 700;
+  padding: 0 0.9rem;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  background: #f8fafc;
+  color: #64748b;
+  border-left: 1px solid #e8edf3;
+}
+.bn-price-clear {
+  border: 0;
+  background: none;
+  padding: 0.6rem 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #dc2626;
+}
+.bn-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+.bn-mode {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.55rem;
+  align-items: center;
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.8rem;
+  background: #fff;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.bn-mode i {
+  grid-row: span 2;
+  width: 30px;
+  height: 30px;
+  border-radius: 0.6rem;
+  display: grid;
+  place-items: center;
+  background: #f1f5f9;
+  color: #64748b;
+}
+.bn-mode strong {
+  font-size: 0.85rem;
+  color: #0f172a;
+}
+.bn-mode small {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bn-mode:hover {
+  border-color: #f9a8d4;
+}
+.bn-mode.is-on {
+  border-color: var(--sm-magenta);
+  background: #fdf2f8;
+}
+.bn-mode.is-on i {
+  background: var(--sm-magenta);
+  color: #fff;
+}
+.bn-sub-price {
+  color: #be185d;
+  font-weight: 600;
+}
+@media (max-width: 575.98px) {
+  .bn-modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bn-amount-input {
+    width: 100%;
+  }
+  .bn-amount {
+    flex: 1;
+  }
+}

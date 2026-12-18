@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, Spinner } from 'react-bootstrap';
-import { BannerText, bannerBackground } from '../../components/HeroBanner';
+import { BannerText, bannerBackground, priceSummary } from '../../components/HeroBanner';
 import { api } from '../../lib/api';
 import { useFetch } from '../../lib/hooks';
 import type { HeroBanner } from '../../lib/types';
@@ -164,6 +164,11 @@ export default function AdminBanners() {
                     </div>
                   )}
                   <div className="bn-sub">
+                    {priceSummary(b) && (
+                      <span className="bn-sub-price">
+                        <i className="bi bi-tag-fill" /> {priceSummary(b)}
+                      </span>
+                    )}
                     <span>
                       <i className={`bi ${b.image ? 'bi-image' : 'bi-palette'}`} /> {b.image ? `Image de fond · assombrie à ${b.overlay} %` : 'Fond par défaut'}
                     </span>

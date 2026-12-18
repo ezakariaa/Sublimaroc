@@ -34,6 +34,9 @@ export interface ProductOption {
   values: OptionValue[];
 }
 
+/** Façon d'afficher le prix d'une bannière */
+export type BannerPriceMode = 'from' | 'quantity' | 'unit' | 'm2' | 'fixed' | 'custom';
+
 /** Bannière du hero de l'accueil (collection `banners`) */
 export interface HeroBanner {
   id: string;
@@ -44,6 +47,11 @@ export interface HeroBanner {
   /** Fin du titre, en dégradé animé */
   highlight: string;
   description: string;
+  /** Prix affiché (null : pas de prix) */
+  price: number | null;
+  priceMode: BannerPriceMode;
+  priceUnit: string;
+  priceNote: string;
   /** Image de fond (`/api/files/...`) ; vide : fond par défaut */
   image: string;
   /** Assombrissement de l'image, en % */

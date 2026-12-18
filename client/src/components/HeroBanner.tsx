@@ -2,9 +2,54 @@ import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } fro
 import { Col, Container, Row } from 'react-bootstrap';
 import { fileUrl } from '../lib/api';
 import { useFetch } from '../lib/hooks';
-import type { HeroBanner } from '../lib/types';
+import type { BannerPriceMode, HeroBanner } from '../lib/types';
 
-export type BannerContent = Pick<HeroBanner, 'tag' | 'title' | 'highlight' | 'description' | 'image' | 'overlay'>;
+export type BannerContent = Pick<HeroBanner, 'tag' | 'title' | 'highlight' | 'description' | 'image' | 'overlay'> &
+  Partial<Pick<HeroBanner, 'price' | 'priceMode' | 'priceUnit' | 'priceNote'>>;
+
+/** Façons d'afficher le prix : libellé (admin), texte avant et après le montant, précision par défaut */
+export const PRICE_MODES: { key: BannerPriceMode; label: string; icon: string; prefix: string; suffix: string; note?: string }[] = [
+  { key: 'from', label: 'À partir de', icon: 'bi-arrow-up-right', prefix: 'À partir de', suffix: '' },
+  { key: 'quantity', label: 'Selon la quantité', icon: 'bi-bar-chart-steps', prefix: 'Dès', suffix: '/ pièce', note: 'Prix dégressif selon la quantité' },
+  { key: 'unit', label: 'Par pièce', icon: 'bi-box', prefix: '', suffix: '/ pièce' },
+  { key: 'm2', label: 'Par m²', icon: 'bi-aspect-ratio', prefix: '', suffix: '/ m²' },
+  { key: 'fixed', label: 'Prix fixe', icon: 'bi-tag', prefix: 'Prix', suffix: '' },
+  { key: 'custom', label: 'Autre unité', icon: 'bi-pencil', prefix: '', suffix: '' },
+];
+
+const amountFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+/** Texte du prix sur une ligne (liste admin) ; null s'il n'y a pas de prix */
+export function priceSummary(b: BannerContent): string | null {
+  if (b.price === null || b.price === undefined) return null;
+  const mode = PRICE_MODES.find((m) => m.key === b.priceMode) ?? PRICE_MODES[0];
+  const suffix = mode.key === 'custom' ? (b.priceUnit?.trim() ? `/ ${b.priceUnit.trim()}` : '') : mode.suffix;
+  return [mode.prefix, `${amountFormat.format(b.price)} DH`, suffix].filter(Boolean).join(' ');
+}
+
+/** Encart prix de la bannière (affiché seulement si un montant est saisi) */
+function BannerPrice({ banner, delay }: { banner: BannerContent; delay: number }) {
+  if (banner.price === null || banner.price === undefined) return null;
+  const mode = PRICE_MODES.find((m) => m.key === banner.priceMode) ?? PRICE_MODES[0];
+  const suffix = mode.key === 'custom' ? (banner.priceUnit?.trim() ? `/ ${banner.priceUnit.trim()}` : '') : mode.suffix;
+  const note = banner.priceNote?.trim() || mode.note;
+  return (
+    <div className="hero-price hero-in" style={{ animationDelay: `${delay}s` }}>
+      <span className="hp-icon" aria-hidden>
+        <i className={`bi ${mode.key === 'quantity' ? 'bi-graph-down-arrow' : 'bi-tag-fill'}`} />
+      </span>
+      <div className="hp-body">
+        {mode.prefix && <span className="hp-prefix">{mode.prefix}</span>}
+        <div className="hp-amount">
+          <strong>{amountFormat.format(banner.price)}</strong>
+          <span className="hp-cur">DH</span>
+          {suffix && <span className="hp-unit">{suffix}</span>}
+        </div>
+        {note && <small className="hp-note">{note}</small>}
+      </div>
+    </div>
+  );
+}
 
 /** Texte affiché tant qu'aucune bannière n'est enregistrée */
 export const DEFAULT_BANNER: BannerContent = {
@@ -61,6 +106,7 @@ export function BannerText({ banner, animate = true }: { banner: BannerContent; 
           {banner.description}
         </p>
       )}
+      <BannerPrice banner={banner} delay={0.55 + all.length * 0.09} />
     </div>
   );
 }

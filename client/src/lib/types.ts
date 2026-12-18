@@ -282,12 +282,18 @@ export interface CustomerMessage {
 }
 
 /** Bannière du hero de l'accueil (collection `banners`) */
+export type BannerPriceMode = 'from' | 'quantity' | 'unit' | 'm2' | 'fixed' | 'custom';
+
 export interface HeroBanner {
   id: string;
   tag: string;
   title: string;
   highlight: string;
   description: string;
+  price: number | null;
+  priceMode: BannerPriceMode;
+  priceUnit: string;
+  priceNote: string;
   image: string;
   overlay: number;
   active: boolean;
