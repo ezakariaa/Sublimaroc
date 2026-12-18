@@ -665,3 +665,27 @@
     animation: none;
   }
 }
+
+/* Panneau « Nos savoir-faire » dans l'en-tête */
+.sv-hero .hero-showcase {
+  width: 100%;
+}
+#univers {
+  scroll-margin-top: 150px;
+}
+@media (max-width: 991.98px) {
+  .sv-hero .hero-showcase {
+    margin: 0 auto;
+  }
+}
+@media (max-width: 575.98px) {
+  .sv-hero .hs-tile {
+    padding: 0.8rem;
+  }
+  .sv-hero .hs-chip-top {
+    right: 0;
+  }
+  .sv-hero .hs-chip-bottom {
+    left: 0;
+  }
+}

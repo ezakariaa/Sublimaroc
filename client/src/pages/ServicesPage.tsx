@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import HeroShowcase from '../components/HeroShowcase';
 import { Accordion, Container } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { loadProducts } from '../components/MegaMenu';
@@ -99,7 +100,6 @@ export default function ServicesPage() {
       }));
   }, [allCategories, subcategories, products]);
 
-  const productCount = universes.reduce((n, u) => n + u.count, 0);
 
   return (
     <div className="sv">
@@ -132,37 +132,13 @@ export default function ServicesPage() {
                 </Link>
               </div>
             </div>
-            <div className="sv-stats">
-              <div className="sv-stat">
-                <strong>{universes.length || '—'}</strong>
-                <span>univers d’impression</span>
-              </div>
-              {productCount > 0 ? (
-                <div className="sv-stat">
-                  <strong>{productCount}</strong>
-                  <span>produits personnalisables</span>
-                </div>
-              ) : (
-                <div className="sv-stat">
-                  <strong>24–72 h</strong>
-                  <span>livraison partout au Maroc</span>
-                </div>
-              )}
-              <div className="sv-stat">
-                <strong>24 h</strong>
-                <span>pour recevoir votre devis</span>
-              </div>
-              <div className="sv-stat">
-                <strong>1 pièce</strong>
-                <span>minimum sur la plupart des produits</span>
-              </div>
-            </div>
+            <HeroShowcase />
           </div>
         </Container>
       </section>
 
       {/* UNIVERS */}
-      <section className="sv-section">
+      <section className="sv-section" id="univers">
         <Container>
           <div className="sv-head">
             <div>

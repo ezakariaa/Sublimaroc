@@ -92,7 +92,7 @@ export default function HeroSection({ aside }: { aside?: ReactNode }) {
     >
       <Container className="py-lg-3">
         <Row className="align-items-center g-5">
-          <Col lg={6} className="hero-copy">
+          <Col lg={aside ? 6 : 8} className="hero-copy">
             {ready && current && <BannerText key={index} banner={current} />}
             {ready && count > 1 && (
               <div className="hero-dots" role="tablist" aria-label="Bannières">
