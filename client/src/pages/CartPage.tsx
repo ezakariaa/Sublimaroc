@@ -1,33 +1,20 @@
-import {
-  Button,
-  Card,
-  Col,
-  Container,
-  Form,
-  InputGroup,
-  ProgressBar,
-  Row,
-} from "react-bootstrap";
+import { useRef } from "react";
+import { Button, Card, Col, Container, Form, InputGroup, Row } from "react-bootstrap";
+import CheckoutPanel from "../components/CheckoutPanel";
 import LinkButton from "../components/LinkButton";
 import { Link } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import ProductImage from "../components/ProductImage";
 import { useCart } from "../context/CartContext";
-import { useMeta } from "../context/MetaContext";
 import { fileUrl, openStoredFile } from "../lib/api";
 import { formatPrice } from "../lib/format";
-import { useFetch } from "../lib/hooks";
-import type { Carrier } from "../lib/types";
 
 export default function CartPage() {
   const cart = useCart();
-  const meta = useMeta();
-  const remaining = meta.freeShippingThreshold - cart.subtotal;
-  // Avec des transporteurs, la livraison dépend de la ville : elle est calculée à l'étape suivante
-  const carriers = useFetch<Carrier[]>("/carriers");
-  const byCity = (carriers.data?.length ?? 0) > 0;
+  // commande envoyée : le panier vidé ne doit pas s'afficher avant la page de confirmation
+  const placed = useRef(false);
 
-  if (cart.items.length === 0) {
+  if (cart.items.length === 0 && !placed.current) {
     return (
       <>
         <PageHeader title="Mon panier" crumbs={[{ label: "Panier" }]} />
@@ -45,10 +32,16 @@ export default function CartPage() {
 
   return (
     <>
-      <PageHeader title="Mon panier" crumbs={[{ label: "Panier" }]} />
+      <PageHeader title="Panier &amp; commande" crumbs={[{ label: "Panier" }]} />
       <Container>
         <Row className="g-4">
-          <Col lg={8}>
+          <Col lg={7} xl={7}>
+            <div className="co-cart-head">
+              <h2>
+                Votre panier <span>{cart.items.reduce((n, i) => n + i.qty, 0)} article{cart.items.reduce((n, i) => n + i.qty, 0) > 1 ? 's' : ''}</span>
+              </h2>
+              <strong>{formatPrice(cart.subtotal)}</strong>
+            </div>
             {cart.items.map((item) => {
               const unit = cart.unitPriceOf(item);
               return (
@@ -151,67 +144,8 @@ export default function CartPage() {
               Continuer mes achats
             </Link>
           </Col>
-          <Col lg={4}>
-            <Card
-              className="border-0 shadow-sm position-sticky"
-              style={{ top: 130 }}
-            >
-              <Card.Body>
-                <h5 className="fw-bold mb-3">Récapitulatif</h5>
-                {byCity ? (
-                  <div className="small text-muted mb-3">
-                    <i className="bi bi-truck me-1" />
-                    Livraison partout au Maroc : prix et délai selon votre ville.
-                  </div>
-                ) : remaining > 0 ? (
-                  <div className="small mb-3">
-                    Plus que <strong>{formatPrice(remaining)}</strong> pour la
-                    livraison gratuite
-                    <ProgressBar
-                      now={(cart.subtotal / meta.freeShippingThreshold) * 100}
-                      className="mt-1"
-                      style={{ height: 6 }}
-                    />
-                  </div>
-                ) : (
-                  <div className="small text-success mb-3">
-                    <i className="bi bi-check-circle me-1" />
-                    Livraison gratuite !
-                  </div>
-                )}
-                <div className="d-flex justify-content-between mb-2">
-                  <span>Sous-total</span>
-                  <span>{formatPrice(cart.subtotal)}</span>
-                </div>
-                <div className="d-flex justify-content-between mb-2">
-                  <span>Livraison</span>
-                  <span>
-                    {byCity ? (
-                      <small className="text-muted">À l’étape suivante</small>
-                    ) : cart.shipping ? (
-                      formatPrice(cart.shipping)
-                    ) : (
-                      "Gratuite"
-                    )}
-                  </span>
-                </div>
-                <hr />
-                <div className="d-flex justify-content-between fw-bold fs-5 mb-3">
-                  <span>
-                    Total
-                    {byCity && <small className="d-block fw-normal text-muted fs-6">hors livraison</small>}
-                  </span>
-                  <span>{formatPrice(byCity ? cart.subtotal : cart.total)}</span>
-                </div>
-                <LinkButton to="/commande" size="lg" className="w-100">
-                  Passer la commande
-                </LinkButton>
-                <div className="small text-muted text-center mt-2">
-                  <i className="bi bi-shield-check me-1" />
-                  Paiement à la livraison
-                </div>
-              </Card.Body>
-            </Card>
+          <Col lg={5} xl={5}>
+            <CheckoutPanel onPlaced={() => (placed.current = true)} />
           </Col>
         </Row>
       </Container>

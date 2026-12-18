@@ -1,0 +1,305 @@
+/* ================= Commande dans la colonne du panier ================= */
+.co-cart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.co-cart-head h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 0;
+}
+.co-cart-head h2 span {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--sm-muted);
+  margin-left: 0.35rem;
+}
+.co-cart-head strong {
+  font-size: 1.1rem;
+}
+
+.co-panel {
+  color: var(--sm-text);
+  border-radius: 1.1rem;
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-border);
+  box-shadow: 0 12px 34px rgba(27, 31, 59, 0.07);
+  overflow: hidden;
+  scroll-margin-top: 140px;
+}
+.co-section {
+  padding: 1.4rem 1.5rem;
+}
+.co-section + .co-section {
+  border-top: 1px solid var(--sm-border);
+}
+.co-title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 1rem;
+  font-weight: 800;
+  margin: 0 0 1.1rem;
+}
+.co-step {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, var(--sm-magenta), #a21caf);
+  box-shadow: 0 6px 14px rgba(229, 25, 126, 0.3);
+}
+.co-hint {
+  font-size: 0.85rem;
+  color: var(--sm-muted);
+  margin: -0.4rem 0 0.9rem;
+}
+
+.co-field {
+  display: block;
+  margin-bottom: 0.9rem;
+}
+.co-field > span {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+.co-field > span small {
+  font-weight: 400;
+  color: var(--sm-muted);
+}
+.co-field:last-child {
+  margin-bottom: 0;
+}
+.co-panel .form-control {
+  border-radius: 0.65rem;
+  padding: 0.6rem 0.8rem;
+  border-color: var(--sm-border);
+  background: var(--sm-surface);
+}
+.co-panel .form-control:focus {
+  border-color: var(--sm-magenta);
+  box-shadow: 0 0 0 0.2rem rgba(229, 25, 126, 0.15);
+}
+.co-panel textarea.form-control {
+  resize: vertical;
+}
+.co-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+/* Choix (transporteur, paiement) */
+.co-choices {
+  display: grid;
+  gap: 0.6rem;
+}
+.co-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.85rem;
+  border: 1.5px solid var(--sm-border);
+  background: var(--sm-surface-2);
+  cursor: pointer;
+  margin: 0;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.co-choice:hover {
+  border-color: rgba(229, 25, 126, 0.45);
+}
+.co-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.co-choice:focus-within {
+  outline: 2px solid rgba(229, 25, 126, 0.35);
+  outline-offset: 2px;
+}
+.co-choice.is-checked {
+  border-color: var(--sm-magenta);
+  background: rgba(229, 25, 126, 0.06);
+  box-shadow: 0 6px 16px rgba(229, 25, 126, 0.1);
+}
+.co-radio {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--sm-faint);
+  background: var(--sm-surface);
+  transition: border 0.15s;
+}
+.co-choice.is-checked .co-radio {
+  border: 5px solid var(--sm-magenta);
+}
+.co-choice-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  color: var(--sm-magenta);
+  background: rgba(229, 25, 126, 0.09);
+}
+.co-choice-body {
+  flex: 1;
+  min-width: 0;
+}
+.co-choice-body strong {
+  display: block;
+  color: var(--sm-text);
+  font-size: 0.97rem;
+}
+.co-choice-body small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--sm-muted);
+  line-height: 1.35;
+}
+.co-price {
+  flex: none;
+  color: var(--sm-text);
+  font-weight: 800;
+  font-size: 1rem;
+  text-align: right;
+}
+.co-price del {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--sm-faint);
+}
+.co-price.is-free {
+  color: #16a34a;
+}
+
+.co-note {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.7rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.75rem;
+  font-size: 0.88rem;
+  color: var(--sm-muted);
+  background: var(--sm-surface-2);
+}
+.co-note:first-of-type {
+  margin-top: 0;
+}
+.co-choices + .co-note {
+  margin-top: 0.7rem;
+}
+.co-note.is-info {
+  color: #0e7490;
+  background: rgba(0, 174, 239, 0.1);
+}
+.co-note.is-warn {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.1);
+}
+.co-note.is-error {
+  color: #b91c1c;
+  background: rgba(239, 68, 68, 0.1);
+  margin-top: 1rem;
+}
+[data-bs-theme='dark'] .co-note.is-info {
+  color: #67e8f9;
+}
+[data-bs-theme='dark'] .co-note.is-warn {
+  color: #fbbf24;
+}
+[data-bs-theme='dark'] .co-note.is-error {
+  color: #fca5a5;
+}
+
+.co-totals {
+  margin: 1.1rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--sm-border);
+}
+.co-totals div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.92rem;
+  margin-bottom: 0.3rem;
+}
+.co-totals dt {
+  font-weight: 500;
+  color: var(--sm-muted);
+}
+.co-totals dt small {
+  font-weight: 400;
+}
+.co-totals dd {
+  margin: 0;
+  font-weight: 700;
+}
+.co-totals dd small {
+  font-weight: 500;
+  color: var(--sm-faint);
+}
+
+.co-submit {
+  width: 100%;
+  margin-top: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  border: 0;
+  border-radius: 0.85rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--sm-magenta), #c026d3);
+  box-shadow: 0 10px 22px rgba(229, 25, 126, 0.28);
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+}
+.co-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(229, 25, 126, 0.34);
+}
+.co-submit:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+}
+.co-foot {
+  margin: 0.7rem 0 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--sm-muted);
+}
+
+@media (max-width: 575.98px) {
+  .co-section {
+    padding: 1.15rem 1rem;
+  }
+  .co-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .co-row .co-field {
+    margin-bottom: 0.9rem;
+  }
+}
