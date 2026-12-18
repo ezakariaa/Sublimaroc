@@ -4,7 +4,7 @@ import type { ShopMeta } from '../lib/types';
 
 const DEFAULT_META: ShopMeta = {
   demoMode: false,
-  whatsapp: '212600000000',
+  whatsapp: '212664170000',
   shippingFee: 35,
   freeShippingThreshold: 400,
 };

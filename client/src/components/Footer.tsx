@@ -45,7 +45,7 @@ export default function Footer() {
           <Col lg={3}>
             <h6>Contact</h6>
             <ul className="list-unstyled small d-grid gap-2">
-              <li><i className="bi bi-geo-alt me-2" />Casablanca, Maroc</li>
+              <li><i className="bi bi-geo-alt me-2" />Khouribga, Maroc</li>
               <li><i className="bi bi-whatsapp me-2" /><a href={`https://wa.me/${meta.whatsapp}`}>+{meta.whatsapp}</a></li>
               <li><i className="bi bi-envelope me-2" /><a href="mailto:contact@sublimaroc.ma">contact@sublimaroc.ma</a></li>
               <li><i className="bi bi-clock me-2" />Lun – Sam : 9h – 19h</li>

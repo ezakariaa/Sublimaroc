@@ -7,7 +7,7 @@ export const config = {
   serviceAccountJson: process.env.FIREBASE_SERVICE_ACCOUNT || undefined,
   serviceAccountPath: process.env.GOOGLE_APPLICATION_CREDENTIALS || undefined,
   storageBucket: process.env.FIREBASE_STORAGE_BUCKET || undefined,
-  whatsapp: process.env.WHATSAPP_NUMBER ?? '212600000000',
+  whatsapp: process.env.WHATSAPP_NUMBER ?? '212664170000',
   shippingFee: Number(process.env.SHIPPING_FEE ?? 35),
   freeShippingThreshold: Number(process.env.FREE_SHIPPING_THRESHOLD ?? 400),
 };
