@@ -113,6 +113,9 @@ export function buildInvoicePdf(order: Order, shopPhone: string): Blob {
   const rows: [string, string][] = [
     ['Mode de paiement', order.paymentMethod === 'cod' ? 'À la livraison' : 'Virement bancaire'],
     ['Livraison', order.customer.city],
+    ...(order.carrier
+      ? ([['Transporteur', `${order.carrier.name}${order.carrier.delay ? ` (${order.carrier.delay})` : ''}`]] as [string, string][])
+      : []),
     ['Statut', ORDER_STATUS[order.status].label],
   ];
   rows.forEach(([k, v], i) => {

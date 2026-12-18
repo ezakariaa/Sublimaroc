@@ -37,6 +37,33 @@ export interface ProductOption {
 /** Façon d'afficher le prix d'une bannière */
 export type BannerPriceMode = 'from' | 'quantity' | 'unit' | 'm2' | 'fixed' | 'custom';
 
+/** Zone tarifaire d'un transporteur : des villes au même prix */
+export interface CarrierZone {
+  id: string;
+  cities: string[];
+  price: number;
+  /** délai propre à la zone ; vide = délai par défaut du transporteur */
+  delay: string;
+}
+
+/** Transporteur (collection `carriers`) */
+export interface Carrier {
+  id: string;
+  name: string;
+  description: string;
+  /** délai par défaut, ex. « 24 à 48 h » */
+  delay: string;
+  /** livraison offerte dès ce montant de panier (DH) ; null = jamais */
+  freeFrom: number | null;
+  zones: CarrierZone[];
+  /** lien de suivi ; {tracking} est remplacé par le numéro du colis */
+  trackingUrl: string;
+  active: boolean;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** Bannière du hero de l'accueil (collection `banners`) */
 export interface HeroBanner {
   id: string;
@@ -159,6 +186,8 @@ export interface Order {
   paymentMethod: 'cod' | 'transfer';
   subtotal: number;
   shipping: number;
+  /** transporteur choisi par le client (absent sur les commandes d'avant les transporteurs) */
+  carrier?: { id: string; name: string; delay: string; trackingUrl?: string };
   total: number;
   status: OrderStatus;
   history: { status: OrderStatus; at: string; note?: string }[];

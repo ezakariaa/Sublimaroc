@@ -33,6 +33,7 @@ const AdminOptions = lazy(() => import('./pages/admin/AdminOptions'));
 const AdminBanners = lazy(() => import('./pages/admin/AdminBanners'));
 const AdminPurchases = lazy(() => import('./pages/admin/AdminPurchases'));
 const AdminStock = lazy(() => import('./pages/admin/AdminStock'));
+const AdminCarriers = lazy(() => import('./pages/admin/AdminCarriers'));
 const AdminMessages = lazy(() => import('./pages/admin/AdminMessages'));
 
 function ScrollToTop() {
@@ -86,6 +87,7 @@ export default function App() {
           <Route path="bannieres" element={<AdminBanners />} />
           <Route path="achats" element={<AdminPurchases />} />
           <Route path="stock" element={<AdminStock />} />
+          <Route path="livraison" element={<AdminCarriers />} />
           <Route path="commandes" element={<AdminOrders />} />
           <Route path="messages" element={<AdminMessages />} />
           <Route path="devis" element={<AdminQuotes />} />

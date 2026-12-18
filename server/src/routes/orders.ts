@@ -2,10 +2,11 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { store } from '../lib/store.js';
 import { nowIso } from '../lib/slug.js';
-import { computeShipping, computeUnitPrice, round2 } from '../lib/pricing.js';
+import { computeUnitPrice, round2 } from '../lib/pricing.js';
+import { defaultShipping, shippingQuote } from '../lib/shipping.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import { HttpError } from '../middleware/errors.js';
-import type { Order, OrderItem, OrderStatus, Product } from '../types.js';
+import type { Carrier, Order, OrderItem, OrderStatus, Product } from '../types.js';
 import { notifyOrderStatus } from '../lib/notify.js';
 
 export const ordersRouter = Router();
@@ -36,6 +37,8 @@ const createOrderSchema = z.object({
   }),
   note: z.string().max(1000).optional(),
   paymentMethod: z.enum(['cod', 'transfer']).default('cod'),
+  /** transporteur choisi ; obligatoire dès qu'au moins un transporteur est actif */
+  carrierId: z.string().max(80).optional(),
 });
 
 /** Création de commande : les prix sont TOUJOURS recalculés côté serveur */
@@ -63,7 +66,21 @@ ordersRouter.post('/', async (req, res) => {
     });
   }
   const subtotal = round2(items.reduce((s, i) => s + i.lineTotal, 0));
-  const shipping = computeShipping(subtotal);
+  // Livraison : prix du transporteur choisi pour la ville du client, jamais celui envoyé par le navigateur.
+  // Sans transporteur actif, on garde le forfait d'origine (SHIPPING_FEE / FREE_SHIPPING_THRESHOLD).
+  const carriers = (await store.list<Carrier>('carriers')).filter((c) => c.active);
+  let shipping = defaultShipping(subtotal);
+  let carrier: Order['carrier'];
+  if (carriers.length > 0) {
+    const chosen = carriers.find((c) => c.id === data.carrierId);
+    if (!chosen) throw new HttpError(400, 'Choisissez un mode de livraison.');
+    const quote = shippingQuote(chosen, data.customer.city, subtotal);
+    if (!quote) {
+      throw new HttpError(400, `${chosen.name} ne livre pas à ${data.customer.city}. Choisissez un autre transporteur ou vérifiez la ville.`);
+    }
+    shipping = quote.price;
+    carrier = { id: chosen.id, name: chosen.name, delay: quote.delay, trackingUrl: chosen.trackingUrl || undefined };
+  }
   const seq = await store.nextSequence('orders');
   const now = nowIso();
   const order: Omit<Order, 'id'> = {
@@ -75,6 +92,7 @@ ordersRouter.post('/', async (req, res) => {
     paymentMethod: data.paymentMethod,
     subtotal,
     shipping,
+    ...(carrier ? { carrier } : {}),
     total: round2(subtotal + shipping),
     status: 'pending',
     history: [{ status: 'pending', at: now }],

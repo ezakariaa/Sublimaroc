@@ -44,7 +44,9 @@ export default function OrderConfirmationPage() {
               <span>{formatPrice(order.total)}</span>
             </div>
             <div className="small text-muted mt-2">
-              Livraison à {order.customer.city} · {order.paymentMethod === 'cod' ? 'Paiement à la livraison' : 'Virement bancaire'}
+              Livraison à {order.customer.city}
+              {order.carrier ? ` par ${order.carrier.name}${order.carrier.delay ? ` (${order.carrier.delay})` : ''}` : ''} ·{' '}
+              {order.paymentMethod === 'cod' ? 'Paiement à la livraison' : 'Virement bancaire'}
             </div>
           </Card.Body>
         </Card>

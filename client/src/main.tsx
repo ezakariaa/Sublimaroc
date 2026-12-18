@@ -19,6 +19,7 @@ import './styles/orders.css';
 import './styles/reviews.css';
 import './styles/banners.css';
 import './styles/header-extras.css';
+import './styles/carriers.css';
 import './styles/theme.css';
 import './styles/theme-dark.css';
 import App from './App';

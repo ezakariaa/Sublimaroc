@@ -13,7 +13,9 @@ export class HttpError extends Error {
 
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
   if (err instanceof ZodError) {
-    return res.status(400).json({ error: 'Données invalides', details: err.flatten().fieldErrors });
+    const flat = err.flatten();
+    // Une règle sur l'ensemble des données (ex. ville dans deux zones) a un message clair : on le renvoie tel quel
+    return res.status(400).json({ error: flat.formErrors[0] ?? 'Données invalides', details: flat.fieldErrors });
   }
   if (err instanceof HttpError) return res.status(err.status).json({ error: err.message });
   if (err instanceof PricingError) return res.status(400).json({ error: err.message });

@@ -62,7 +62,7 @@ export default function MyOrdersPage() {
                   ))}
                   <div className="d-flex justify-content-between small text-muted mt-2">
                     <span>
-                      Livraison à {o.customer.city} · {o.paymentMethod === 'cod' ? 'paiement à la livraison' : 'virement bancaire'}
+                      Livraison à {o.customer.city}{o.carrier ? ` par ${o.carrier.name}` : ''} · {o.paymentMethod === 'cod' ? 'paiement à la livraison' : 'virement bancaire'}
                     </span>
                     <span>{o.shipping ? formatPrice(o.shipping) : 'Livraison offerte'}</span>
                   </div>

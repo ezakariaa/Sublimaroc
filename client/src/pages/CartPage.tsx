@@ -16,11 +16,16 @@ import { useCart } from "../context/CartContext";
 import { useMeta } from "../context/MetaContext";
 import { fileUrl, openStoredFile } from "../lib/api";
 import { formatPrice } from "../lib/format";
+import { useFetch } from "../lib/hooks";
+import type { Carrier } from "../lib/types";
 
 export default function CartPage() {
   const cart = useCart();
   const meta = useMeta();
   const remaining = meta.freeShippingThreshold - cart.subtotal;
+  // Avec des transporteurs, la livraison dépend de la ville : elle est calculée à l'étape suivante
+  const carriers = useFetch<Carrier[]>("/carriers");
+  const byCity = (carriers.data?.length ?? 0) > 0;
 
   if (cart.items.length === 0) {
     return (
@@ -153,7 +158,12 @@ export default function CartPage() {
             >
               <Card.Body>
                 <h5 className="fw-bold mb-3">Récapitulatif</h5>
-                {remaining > 0 ? (
+                {byCity ? (
+                  <div className="small text-muted mb-3">
+                    <i className="bi bi-truck me-1" />
+                    Livraison partout au Maroc : prix et délai selon votre ville.
+                  </div>
+                ) : remaining > 0 ? (
                   <div className="small mb-3">
                     Plus que <strong>{formatPrice(remaining)}</strong> pour la
                     livraison gratuite
@@ -176,13 +186,22 @@ export default function CartPage() {
                 <div className="d-flex justify-content-between mb-2">
                   <span>Livraison</span>
                   <span>
-                    {cart.shipping ? formatPrice(cart.shipping) : "Gratuite"}
+                    {byCity ? (
+                      <small className="text-muted">À l’étape suivante</small>
+                    ) : cart.shipping ? (
+                      formatPrice(cart.shipping)
+                    ) : (
+                      "Gratuite"
+                    )}
                   </span>
                 </div>
                 <hr />
                 <div className="d-flex justify-content-between fw-bold fs-5 mb-3">
-                  <span>Total</span>
-                  <span>{formatPrice(cart.total)}</span>
+                  <span>
+                    Total
+                    {byCity && <small className="d-block fw-normal text-muted fs-6">hors livraison</small>}
+                  </span>
+                  <span>{formatPrice(byCity ? cart.subtotal : cart.total)}</span>
                 </div>
                 <LinkButton to="/commande" size="lg" className="w-100">
                   Passer la commande

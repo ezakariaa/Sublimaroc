@@ -836,6 +836,13 @@ function OrderModal({
               </div>
               <strong>{order.customer.city}</strong>
               <p>{order.customer.address}</p>
+              {order.carrier && (
+                <span className="ord-pay ord-carrier">
+                  <i className="bi bi-truck" />
+                  {order.carrier.name}
+                  {order.carrier.delay ? ` · ${order.carrier.delay}` : ""}
+                </span>
+              )}
               <span className="ord-pay">
                 <i
                   className={`bi ${order.paymentMethod === "cod" ? "bi-cash" : "bi-bank"}`}
