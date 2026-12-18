@@ -30,9 +30,9 @@ export default function HomePage() {
       <HeroSection />
 
       {/* RÉASSURANCE */}
-      <section className="py-4 border-bottom">
+      <section className="trust-strip py-2 py-md-3 border-bottom">
         <Container>
-          <Row className="g-3 text-center text-md-start">
+          <Row className="g-2 g-md-3 text-center text-md-start">
             {[
               ['truck', 'Livraison 24–72h', `Gratuite dès ${formatPrice(meta.freeShippingThreshold)}`],
               ['cash-coin', 'Paiement à la livraison', 'Payez à la réception'],
@@ -62,7 +62,7 @@ export default function HomePage() {
           </div>
           <Row className="g-4 text-center">
             {[
-              ['Choisissez', 'Sélectionnez un produit ou envoyez logovotre fichier 3D / maquette.'],
+              ['Choisissez', 'Sélectionnez un produit ou envoyez logo, photo, image, votre fichier 3D ou maquette.'],
               ['Personnalisez', 'Ajoutez votre photo, texte ou logo et choisissez vos options.'],
               ['Validez', 'Commandez en 1 minute, sans compte. Nous confirmons par téléphone.'],
               ['Recevez', 'Production en atelier puis livraison chez vous, paiement à la réception.'],
