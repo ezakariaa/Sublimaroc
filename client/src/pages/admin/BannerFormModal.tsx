@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Modal, Spinner } from 'react-bootstrap';
-import { BannerText, DEFAULT_BANNER, PRICE_MODES, bannerBackground } from '../../components/HeroBanner';
+import { BannerText, DEFAULT_BANNER, PRICE_MODES, PriceStamp, bannerBackground } from '../../components/HeroBanner';
 import { api, fileUrl } from '../../lib/api';
 import type { HeroBanner } from '../../lib/types';
 
@@ -142,6 +142,9 @@ export default function BannerFormModal({ banner, nextOrder, prefill, onClose, o
             <div className={`bn-preview hero${draft.image ? ' has-image' : ''}`} style={bannerBackground(draft)}>
               <div className="bn-preview-inner">
                 <BannerText key={previewKey} banner={preview} />
+              </div>
+              <div className="bn-preview-stamp">
+                <PriceStamp key={`s${previewKey}`} banner={preview} delay={0.6} />
               </div>
             </div>
           </section>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, Spinner } from 'react-bootstrap';
-import { BannerText, bannerBackground, priceSummary } from '../../components/HeroBanner';
+import { BannerText, PriceStamp, bannerBackground, priceSummary } from '../../components/HeroBanner';
 import { api } from '../../lib/api';
 import { useFetch } from '../../lib/hooks';
 import type { HeroBanner } from '../../lib/types';
@@ -144,8 +144,11 @@ export default function AdminBanners() {
             {all.map((b, i) => (
               <li key={b.id} className={`bn-row${b.active ? '' : ' is-off'}`}>
                 <button type="button" className={`bn-thumb hero${b.image ? ' has-image' : ''}`} style={bannerBackground(b)} onClick={() => setEditing(b)} aria-label={`Modifier « ${b.title} »`}>
-                  <span className="bn-thumb-inner">
+                  <span className={`bn-thumb-inner${b.price != null ? ' has-stamp' : ''}`}>
                     <BannerText banner={b} animate={false} />
+                  </span>
+                  <span className="bn-thumb-stamp">
+                    <PriceStamp banner={b} animate={false} />
                   </span>
                 </button>
                 <div className="bn-meta">

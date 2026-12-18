@@ -8,13 +8,13 @@ export type BannerContent = Pick<HeroBanner, 'tag' | 'title' | 'highlight' | 'de
   Partial<Pick<HeroBanner, 'price' | 'priceMode' | 'priceUnit' | 'priceNote'>>;
 
 /** Façons d'afficher le prix : libellé (admin), texte avant et après le montant, précision par défaut */
-export const PRICE_MODES: { key: BannerPriceMode; label: string; icon: string; prefix: string; suffix: string; note?: string }[] = [
-  { key: 'from', label: 'À partir de', icon: 'bi-arrow-up-right', prefix: 'À partir de', suffix: '' },
-  { key: 'quantity', label: 'Selon la quantité', icon: 'bi-bar-chart-steps', prefix: 'Dès', suffix: '/ pièce', note: 'Prix dégressif selon la quantité' },
-  { key: 'unit', label: 'Par pièce', icon: 'bi-box', prefix: '', suffix: '/ pièce' },
-  { key: 'm2', label: 'Par m²', icon: 'bi-aspect-ratio', prefix: '', suffix: '/ m²' },
-  { key: 'fixed', label: 'Prix fixe', icon: 'bi-tag', prefix: 'Prix', suffix: '' },
-  { key: 'custom', label: 'Autre unité', icon: 'bi-pencil', prefix: '', suffix: '' },
+export const PRICE_MODES: { key: BannerPriceMode; label: string; icon: string; prefix: string; suffix: string; note?: string; ring: string }[] = [
+  { key: 'from', label: 'À partir de', icon: 'bi-arrow-up-right', prefix: 'À partir de', suffix: '', ring: 'Offre spéciale' },
+  { key: 'quantity', label: 'Selon la quantité', icon: 'bi-bar-chart-steps', prefix: 'Dès', suffix: '/ pièce', note: 'Prix dégressif selon la quantité', ring: 'Prix dégressif selon la quantité' },
+  { key: 'unit', label: 'Par pièce', icon: 'bi-box', prefix: '', suffix: '/ pièce', ring: 'Prix à la pièce' },
+  { key: 'm2', label: 'Par m²', icon: 'bi-aspect-ratio', prefix: '', suffix: '/ m²', ring: 'Prix au mètre carré' },
+  { key: 'fixed', label: 'Prix fixe', icon: 'bi-tag', prefix: 'Prix', suffix: '', ring: 'Prix unique' },
+  { key: 'custom', label: 'Autre unité', icon: 'bi-pencil', prefix: '', suffix: '', ring: 'Prix' },
 ];
 
 const amountFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -27,25 +27,39 @@ export function priceSummary(b: BannerContent): string | null {
   return [mode.prefix, `${amountFormat.format(b.price)} DH`, suffix].filter(Boolean).join(' ');
 }
 
-/** Encart prix de la bannière (affiché seulement si un montant est saisi) */
-function BannerPrice({ banner, delay }: { banner: BannerContent; delay: number }) {
+/** Pastille prix (tampon rond) : affichée seulement si un montant est saisi */
+export function PriceStamp({ banner, animate = true, delay = 0.9 }: { banner: BannerContent; animate?: boolean; delay?: number }) {
   if (banner.price === null || banner.price === undefined) return null;
   const mode = PRICE_MODES.find((m) => m.key === banner.priceMode) ?? PRICE_MODES[0];
-  const suffix = mode.key === 'custom' ? (banner.priceUnit?.trim() ? `/ ${banner.priceUnit.trim()}` : '') : mode.suffix;
-  const note = banner.priceNote?.trim() || mode.note;
+  const unit = mode.key === 'custom' ? banner.priceUnit?.trim() ?? '' : mode.suffix.replace(/^\/\s*/, '');
+  const base = mode.key === 'custom' && unit ? `Prix par ${unit}` : mode.ring;
+  const ring = (banner.priceNote?.trim() || base).toUpperCase();
+  // Texte répété jusqu'à faire le tour complet de l'anneau (environ 44 caractères)
+  const times = Math.max(1, Math.round(44 / (ring.length + 3)));
+  const ringText = Array.from({ length: times }, () => `${ring}  •  `).join('');
+  const id = `ring-${Math.round(banner.price * 100)}-${mode.key}`;
   return (
-    <div className="hero-price hero-in" style={{ animationDelay: `${delay}s` }}>
-      <span className="hp-icon" aria-hidden>
-        <i className={`bi ${mode.key === 'quantity' ? 'bi-graph-down-arrow' : 'bi-tag-fill'}`} />
-      </span>
-      <div className="hp-body">
-        {mode.prefix && <span className="hp-prefix">{mode.prefix}</span>}
-        <div className="hp-amount">
-          <strong>{amountFormat.format(banner.price)}</strong>
-          <span className="hp-cur">DH</span>
-          {suffix && <span className="hp-unit">{suffix}</span>}
-        </div>
-        {note && <small className="hp-note">{note}</small>}
+    <div
+      className={`price-stamp${animate ? '' : ' is-static'}`}
+      style={{ animationDelay: `${delay}s, ${delay + 0.9}s` }}
+      aria-label={[mode.prefix, `${amountFormat.format(banner.price)} DH`, unit && `par ${unit}`, ring].filter(Boolean).join(' ')}
+    >
+      <svg className="ps-ring" viewBox="0 0 200 200" aria-hidden>
+        <defs>
+          <path id={id} d="M 100,100 m -82,0 a 82,82 0 1,1 164,0 a 82,82 0 1,1 -164,0" />
+        </defs>
+        <text>
+          <textPath href={`#${id}`} textLength={515} lengthAdjust="spacing">
+            {ringText}
+          </textPath>
+        </text>
+      </svg>
+      <div className="ps-core" aria-hidden>
+        {mode.prefix && <span className="ps-prefix">{mode.prefix}</span>}
+        <strong className="ps-amount">{amountFormat.format(banner.price)}</strong>
+        <span className="ps-cur">
+          DH{unit && <em> / {unit}</em>}
+        </span>
       </div>
     </div>
   );
@@ -106,7 +120,6 @@ export function BannerText({ banner, animate = true }: { banner: BannerContent; 
           {banner.description}
         </p>
       )}
-      <BannerPrice banner={banner} delay={0.55 + all.length * 0.09} />
     </div>
   );
 }
@@ -138,7 +151,7 @@ export default function HeroSection({ aside }: { aside?: ReactNode }) {
     >
       <Container className="py-lg-3">
         <Row className="align-items-center g-5">
-          <Col lg={aside ? 6 : 8} className="hero-copy">
+          <Col lg={aside ? 6 : current?.price != null ? 7 : 8} className={`hero-copy${ready ? '' : ' is-loading'}`}>
             {ready && current && <BannerText key={index} banner={current} />}
             {ready && count > 1 && (
               <div className="hero-dots" role="tablist" aria-label="Bannières">
@@ -158,6 +171,11 @@ export default function HeroSection({ aside }: { aside?: ReactNode }) {
               </div>
             )}
           </Col>
+          {!aside && ready && current?.price != null && (
+            <Col lg={5} className="hero-stamp-col">
+              <PriceStamp key={index} banner={current} />
+            </Col>
+          )}
           {aside && (
             <Col lg={6} className="d-none d-md-block">
               {aside}
