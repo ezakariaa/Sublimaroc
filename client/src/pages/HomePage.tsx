@@ -22,7 +22,7 @@ const SERVICES = [
 export default function HomePage() {
   const meta = useMeta();
   const categories = useCategories();
-  const featured = useFetch<Product[]>('/products?featured=1&limit=8');
+  const featured = useFetch<Product[]>('/products?featured=1&limit=10');
 
   return (
     <>
@@ -62,7 +62,7 @@ export default function HomePage() {
           </div>
           <Row className="g-4 text-center">
             {[
-              ['Choisissez', 'Sélectionnez un produit ou envoyez votre fichier 3D / maquette.'],
+              ['Choisissez', 'Sélectionnez un produit ou envoyez logovotre fichier 3D / maquette.'],
               ['Personnalisez', 'Ajoutez votre photo, texte ou logo et choisissez vos options.'],
               ['Validez', 'Commandez en 1 minute, sans compte. Nous confirmons par téléphone.'],
               ['Recevez', 'Production en atelier puis livraison chez vous, paiement à la réception.'],
@@ -148,7 +148,7 @@ export default function HomePage() {
           {featured.loading ? (
             <Loading />
           ) : (
-            <Row className="g-3 g-md-4 row-cols-2 row-cols-md-3 row-cols-lg-4">
+            <Row className="g-3 g-md-4 row-cols-2 row-cols-md-3 row-cols-lg-5">
               {featured.data?.map((p) => (
                 <Col key={p.id}>
                   <ProductCard product={p} />
