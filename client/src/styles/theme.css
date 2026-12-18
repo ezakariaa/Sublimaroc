@@ -1,0 +1,121 @@
+/* ================= Thème clair / sombre =================
+   Les feuilles de style utilisent ces variables à la place des couleurs claires écrites en dur.
+   Le thème sombre est activé par data-bs-theme="dark" sur <html> (Bootstrap 5.3). */
+:root,
+[data-bs-theme='light'] {
+  --sm-surface: #ffffff;
+  --sm-surface-2: #f8fafc;
+  --sm-text: #0f172a;
+  --sm-muted: #64748b;
+  --sm-faint: #94a3b8;
+  --sm-border: #e5e7eb;
+  --sm-page: #ffffff;
+}
+
+[data-bs-theme='dark'] {
+  --sm-surface: #171b31;
+  --sm-surface-2: #1e2340;
+  --sm-text: #e8eaf5;
+  --sm-muted: #a4acc4;
+  --sm-faint: #7d86a3;
+  --sm-border: #2c3253;
+  --sm-page: #0f1225;
+  --sm-soft: #131731;
+  --bs-body-bg: #0f1225;
+  --bs-body-color: #d9dcec;
+  --bs-border-color: #2c3253;
+  --bs-secondary-bg: #1e2340;
+  --bs-tertiary-bg: #171b31;
+  --bs-emphasis-color: #f1f3fb;
+  --bs-heading-color: #f1f3fb;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--sm-page);
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+/* Utilitaires Bootstrap qui ne suivent pas le thème */
+[data-bs-theme='dark'] .bg-white {
+  background-color: var(--sm-surface) !important;
+}
+[data-bs-theme='dark'] .bg-light {
+  background-color: var(--sm-surface-2) !important;
+}
+[data-bs-theme='dark'] .text-dark {
+  color: var(--sm-text) !important;
+}
+[data-bs-theme='dark'] .btn-outline-dark {
+  --bs-btn-color: #e8eaf5;
+  --bs-btn-border-color: #4a5278;
+  --bs-btn-hover-bg: #e8eaf5;
+  --bs-btn-hover-color: #0f1225;
+}
+[data-bs-theme='dark'] .shadow-sm {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+}
+[data-bs-theme='dark'] .main-nav {
+  box-shadow: 0 2px 18px rgba(0, 0, 0, 0.4);
+  border-bottom: 1px solid var(--sm-border);
+}
+[data-bs-theme='dark'] .navbar-toggler-icon {
+  filter: invert(1);
+}
+
+/* Éléments qui restent clairs dans les deux thèmes (posés sur le hero sombre) */
+.price-tag,
+.hs-tile,
+.text-bg-light {
+  --sm-surface: #ffffff;
+  --sm-surface-2: #f8fafc;
+  --sm-text: #1b1f3b;
+  --sm-muted: #475569;
+  --sm-faint: #94a3b8;
+  --sm-border: #e2e8f0;
+}
+
+/* ---------- Bouton de changement de thème ---------- */
+.theme-toggle {
+  position: relative;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  color: var(--sm-text);
+  overflow: hidden;
+  transition: background-color 0.2s ease;
+}
+.theme-toggle:hover {
+  background: var(--sm-surface-2);
+}
+.theme-toggle .bi {
+  grid-area: 1 / 1;
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s ease;
+}
+/* clair : la lune est visible ; sombre : le soleil */
+.theme-toggle .bi-moon-stars-fill {
+  color: #6d28d9;
+}
+.theme-toggle .bi-sun-fill {
+  color: var(--sm-yellow);
+  transform: rotate(-90deg) scale(0.4);
+  opacity: 0;
+}
+[data-bs-theme='dark'] .theme-toggle .bi-moon-stars-fill {
+  transform: rotate(90deg) scale(0.4);
+  opacity: 0;
+}
+[data-bs-theme='dark'] .theme-toggle .bi-sun-fill {
+  transform: none;
+  opacity: 1;
+}

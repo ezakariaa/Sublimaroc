@@ -57,7 +57,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--sm-muted);
   min-width: 0;
 }
 .stk-sub > span:last-child {
@@ -74,11 +74,11 @@
 .stk-qty strong {
   font-size: 1.15rem;
   font-weight: 800;
-  color: var(--sm-dark);
+  color: var(--sm-text);
 }
 .stk-qty span {
   font-size: 0.78rem;
-  color: #6b7280;
+  color: var(--sm-muted);
 }
 tr.is-out .stk-qty strong {
   color: #dc2626;
@@ -138,13 +138,13 @@ tr.is-low .stk-gauge > span {
 
 .stk-cost strong {
   display: block;
-  color: var(--sm-dark);
+  color: var(--sm-text);
 }
 .stk-cost small,
 .stk-min {
   display: block;
   font-size: 0.73rem;
-  color: #6b7280;
+  color: var(--sm-muted);
 }
 .stk-min {
   margin-top: 0.2rem;
@@ -182,7 +182,7 @@ tr.is-low .stk-gauge > span {
   gap: 0.25rem;
   border: 1px solid #fecaca;
   border-radius: 999px;
-  background: #fff;
+  background: var(--sm-surface);
   color: #b91c1c;
   font-size: 0.76rem;
   font-weight: 700;
@@ -219,11 +219,11 @@ tr.is-low .stk-gauge > span {
   padding: 0.55rem 0.4rem;
   font-size: 0.84rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--sm-muted);
 }
 .stk-tabs button.active {
-  background: #fff;
-  color: var(--sm-dark);
+  background: var(--sm-surface);
+  color: var(--sm-text);
   box-shadow: 0 1px 5px rgba(15, 23, 42, 0.12);
 }
 .stk-tabs button.active.is-sortie i { color: #dc2626; }
@@ -233,7 +233,7 @@ tr.is-low .stk-gauge > span {
 .stk-tab-text {
   margin: -0.4rem 0 0;
   font-size: 0.82rem;
-  color: #6b7280;
+  color: var(--sm-muted);
 }
 .stk-move-grid {
   display: grid;
@@ -242,7 +242,7 @@ tr.is-low .stk-gauge > span {
   gap: 0.75rem;
 }
 .stk-arrow {
-  color: #9ca3af;
+  color: var(--sm-faint);
   font-size: 1.2rem;
 }
 .stk-current {
@@ -264,17 +264,17 @@ tr.is-low .stk-gauge > span {
 .stk-current span {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--sm-muted);
 }
 .stk-current strong {
   font-size: 1.5rem;
   font-weight: 800;
-  color: var(--sm-dark);
+  color: var(--sm-text);
 }
 .stk-current strong small {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--sm-muted);
 }
 .stk-current strong.is-out {
   color: #dc2626;
@@ -298,7 +298,7 @@ tr.is-low .stk-gauge > span {
 .stk-reasons > span {
   font-size: 0.78rem;
   font-weight: 600;
-  color: #4b5563;
+  color: var(--sm-muted);
 }
 .stk-reasons > div {
   display: flex;
@@ -306,13 +306,13 @@ tr.is-low .stk-gauge > span {
   gap: 0.35rem;
 }
 .stk-reasons button {
-  border: 1.5px solid #e5e7eb;
+  border: 1.5px solid var(--sm-border);
   border-radius: 999px;
-  background: #fff;
+  background: var(--sm-surface);
   padding: 0.3rem 0.75rem;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #4b5563;
+  color: var(--sm-muted);
 }
 .stk-reasons button.active {
   border-color: var(--sm-magenta);
@@ -337,12 +337,12 @@ tr.is-low .stk-gauge > span {
 .stk-hist-summary span {
   font-size: 0.7rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--sm-muted);
 }
 .stk-hist-summary strong {
   font-size: 1.05rem;
   font-weight: 800;
-  color: var(--sm-dark);
+  color: var(--sm-text);
 }
 .stk-hist-summary .is-plus {
   color: #047857;
@@ -382,7 +382,7 @@ tr.is-low .stk-gauge > span {
   display: grid;
   place-items: center;
   background: #f3f4f8;
-  color: #4b5563;
+  color: var(--sm-muted);
 }
 .stk-hist li.is-achat .stk-hist-icon { background: #ede9fe; color: #6d28d9; }
 .stk-hist li.is-vente .stk-hist-icon { background: #fdf0f6; color: var(--sm-magenta); }
@@ -394,12 +394,12 @@ tr.is-low .stk-gauge > span {
   align-items: center;
   gap: 0.4rem;
   font-size: 0.88rem;
-  color: var(--sm-dark);
+  color: var(--sm-text);
 }
 .stk-hist-ref {
   font-size: 0.72rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--sm-muted);
   background: #f3f4f8;
   border-radius: 6px;
   padding: 0.05rem 0.4rem;
@@ -407,7 +407,7 @@ tr.is-low .stk-gauge > span {
 .stk-hist-main small {
   display: block;
   font-size: 0.76rem;
-  color: #6b7280;
+  color: var(--sm-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -432,7 +432,7 @@ tr.is-low .stk-gauge > span {
   border: 0;
   border-radius: 8px;
   background: none;
-  color: #9ca3af;
+  color: var(--sm-faint);
 }
 .stk-hist-undo:hover:not(:disabled):not(.is-empty) {
   background: #fef2f2;

@@ -148,8 +148,8 @@
   color: #0e7a40;
 }
 .sv-btn-light {
-  background: #fff;
-  color: var(--sm-dark);
+  background: var(--sm-surface);
+  color: var(--sm-text);
 }
 .sv-btn-light:hover {
   color: var(--sm-magenta);
@@ -184,7 +184,7 @@
   margin: 0.3rem 0 0;
 }
 .sv-head p {
-  color: #6b7280;
+  color: var(--sm-muted);
   max-width: 28rem;
   margin: 0;
 }
@@ -205,7 +205,7 @@
   gap: 0.35rem;
   font-weight: 600;
   font-size: 0.9rem;
-  color: var(--sm-dark);
+  color: var(--sm-text);
   text-decoration: none;
 }
 .sv-link .bi {
@@ -227,7 +227,7 @@
 .sv-card {
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--sm-surface);
   border: 1px solid #eceef4;
   border-radius: var(--sv-radius);
   overflow: hidden;
@@ -277,7 +277,7 @@
   top: 0.75rem;
   left: 0.75rem;
   background: rgba(255, 255, 255, 0.92);
-  color: var(--sm-dark);
+  color: var(--sm-text);
   border-radius: 999px;
   padding: 0.2rem 0.65rem;
   font-size: 0.72rem;
@@ -296,14 +296,14 @@
   margin-bottom: 0.35rem;
 }
 .sv-card-body h3 a {
-  color: var(--sm-dark);
+  color: var(--sm-text);
   text-decoration: none;
 }
 .sv-card-body h3 a:hover {
   color: var(--sm-magenta);
 }
 .sv-card-body p {
-  color: #6b7280;
+  color: var(--sm-muted);
   font-size: 0.87rem;
   margin-bottom: 0.75rem;
   display: -webkit-box;
@@ -336,7 +336,7 @@
 }
 .sv-subs li.is-more {
   background: #f1f2f6;
-  color: #6b7280;
+  color: var(--sm-muted);
 }
 .sv-card-foot {
   display: flex;
@@ -374,7 +374,7 @@
   --tone-soft: #fdf0f6;
   display: flex;
   gap: 1.2rem;
-  background: #fff;
+  background: var(--sm-surface);
   border-radius: var(--sv-radius);
   padding: 1.5rem;
   border: 1px solid #eceef4;
@@ -418,7 +418,7 @@
   margin-bottom: 0.35rem;
 }
 .sv-exp p {
-  color: #6b7280;
+  color: var(--sm-muted);
   font-size: 0.9rem;
   margin-bottom: 0.75rem;
 }
@@ -467,7 +467,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fff;
+  background: var(--sm-surface);
   border: 2px solid #f0d3e2;
   color: var(--sm-magenta);
   font-size: 1.5rem;
@@ -494,7 +494,7 @@
   margin-bottom: 0.35rem;
 }
 .sv-steps p {
-  color: #6b7280;
+  color: var(--sm-muted);
   font-size: 0.87rem;
   max-width: 15rem;
   margin: 0 auto;
@@ -519,7 +519,7 @@
 .sv-accordion .accordion-button {
   font-weight: 600;
   font-size: 0.97rem;
-  color: var(--sm-dark);
+  color: var(--sm-text);
   box-shadow: none;
 }
 .sv-accordion .accordion-button:not(.collapsed) {
@@ -527,7 +527,7 @@
   color: var(--sm-magenta);
 }
 .sv-accordion .accordion-body {
-  color: #4b5563;
+  color: var(--sm-muted);
   font-size: 0.92rem;
 }
 

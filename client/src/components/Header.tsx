@@ -7,6 +7,7 @@ import { useMeta } from '../context/MetaContext';
 import MegaMenu, { MEGA_OPEN_EVENT, SHOP_MENU } from './MegaMenu';
 import CategoryBar from './CategoryBar';
 import { formatPrice } from '../lib/format';
+import { useTheme } from '../lib/theme';
 
 export function Brand() {
   return (
@@ -26,6 +27,7 @@ export function Brand() {
 export default function Header() {
   const { count } = useCart();
   const { user, logout } = useAuth();
+  const { theme, toggle: toggleTheme } = useTheme();
   const meta = useMeta();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
@@ -88,6 +90,16 @@ export default function Header() {
             <Brand />
           </Navbar.Brand>
           <div className="d-flex align-items-center gap-3 order-xl-last ms-auto ms-xl-3">
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre'}
+              aria-label={theme === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre'}
+            >
+              <i className="bi bi-moon-stars-fill" aria-hidden />
+              <i className="bi bi-sun-fill" aria-hidden />
+            </button>
             {user ? (
               <Link to="/espace" className={`espace-link${user.admin ? ' is-admin' : ''}`} title="Mon espace" onClick={close}>
                 <i className="bi bi-person-fill espace-link-icon" />

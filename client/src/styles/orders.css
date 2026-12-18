@@ -77,7 +77,7 @@
   background: none;
   font-weight: 800;
   font-size: 0.92rem;
-  color: var(--sm-dark);
+  color: var(--sm-text);
   letter-spacing: 0.01em;
 }
 .ord-number:hover {
@@ -90,7 +90,7 @@
   gap: 0.3rem;
   margin-top: 0.15rem;
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--sm-muted);
 }
 
 .ord-client {
@@ -102,7 +102,7 @@
 .ord-client strong {
   display: block;
   font-size: 0.9rem;
-  color: var(--sm-dark);
+  color: var(--sm-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -110,7 +110,7 @@
 .ord-client span:not(.ord-avatar) {
   display: block;
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--sm-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -172,7 +172,7 @@
 .ord-items-names {
   display: block;
   font-size: 0.84rem;
-  color: var(--sm-dark);
+  color: var(--sm-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -184,7 +184,7 @@
   white-space: nowrap;
   margin-top: 0.1rem;
   font-size: 0.74rem;
-  color: #6b7280;
+  color: var(--sm-muted);
 }
 .ord-custom {
   display: inline-flex;
@@ -200,14 +200,14 @@
 .ord-total {
   display: block;
   font-size: 0.98rem;
-  color: var(--sm-dark);
+  color: var(--sm-text);
 }
 .ord-pay {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   font-size: 0.74rem;
-  color: #6b7280;
+  color: var(--sm-muted);
 }
 
 .ord-actions {
@@ -272,7 +272,7 @@
   padding: 0.6rem;
   border: 1px solid #eef0f4;
   border-radius: 14px;
-  background: #fff;
+  background: var(--sm-surface);
 }
 .ord-line-img {
   width: 56px;
@@ -297,14 +297,14 @@
 }
 .ord-line-body > strong {
   font-size: 0.92rem;
-  color: var(--sm-dark);
+  color: var(--sm-text);
 }
 .ord-line-body .pur-vchips {
   margin: 0;
 }
 .ord-line-text {
   font-size: 0.8rem;
-  color: #4b5563;
+  color: var(--sm-muted);
   font-style: italic;
 }
 .ord-line-file {
@@ -324,10 +324,10 @@
 }
 .ord-line-price span {
   font-size: 0.76rem;
-  color: #6b7280;
+  color: var(--sm-muted);
 }
 .ord-line-price strong {
-  color: var(--sm-dark);
+  color: var(--sm-text);
 }
 .ord-totals {
   display: grid;
@@ -336,7 +336,7 @@
   margin: 0.8rem 0 0 auto;
   max-width: 280px;
   font-size: 0.88rem;
-  color: #4b5563;
+  color: var(--sm-muted);
 }
 .ord-totals > div {
   display: flex;
@@ -347,7 +347,7 @@
   padding-top: 0.5rem;
   border-top: 1px dashed #e3e6ee;
   font-size: 1rem;
-  color: var(--sm-dark);
+  color: var(--sm-text);
 }
 .ord-totals .is-total strong {
   color: var(--sm-magenta);
@@ -366,10 +366,10 @@
   padding: 0.45rem 0.8rem;
   border: 1.5px solid #e3e6ee;
   border-radius: 999px;
-  background: #fff;
+  background: var(--sm-surface);
   font-size: 0.82rem;
   font-weight: 600;
-  color: #4b5563;
+  color: var(--sm-muted);
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 .ord-flow button:hover {
@@ -391,15 +391,15 @@
   padding: 0.9rem 1rem;
   border: 1px solid #eef0f4;
   border-radius: 14px;
-  background: #fff;
+  background: var(--sm-surface);
   font-size: 0.86rem;
-  color: #4b5563;
+  color: var(--sm-muted);
 }
 .ord-card p {
   margin: 0.2rem 0 0.4rem;
 }
 .ord-card > strong {
-  color: var(--sm-dark);
+  color: var(--sm-text);
 }
 .ord-card.is-note {
   background: #fffbeb;
@@ -414,7 +414,7 @@
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--sm-faint);
 }
 .ord-contact {
   display: flex;
@@ -429,7 +429,7 @@
   padding: 0.35rem 0.7rem;
   border-radius: 999px;
   background: #f3f4f8;
-  color: var(--sm-dark);
+  color: var(--sm-text);
   font-size: 0.8rem;
   font-weight: 600;
   text-decoration: none;
@@ -474,11 +474,11 @@
 .ord-timeline strong {
   display: block;
   font-size: 0.84rem;
-  color: var(--sm-dark);
+  color: var(--sm-text);
 }
 .ord-timeline small {
   font-size: 0.74rem;
-  color: #9ca3af;
+  color: var(--sm-faint);
 }
 .ord-timeline p {
   margin: 0.15rem 0 0;
@@ -566,12 +566,12 @@
   background: linear-gradient(135deg, #d97706, #fbbf24);
 }
 .msg-mode strong {
-  color: var(--sm-dark);
+  color: var(--sm-text);
 }
 .msg-mode p {
   margin: 0.15rem 0 0;
   font-size: 0.86rem;
-  color: #4b5563;
+  color: var(--sm-muted);
 }
 .msg-mode code {
   font-size: 0.8rem;
@@ -589,7 +589,7 @@
 }
 .msg-vars-help {
   font-size: 0.84rem;
-  color: #6b7280;
+  color: var(--sm-muted);
 }
 .msg-vars-help i {
   color: var(--sm-magenta);
@@ -598,7 +598,7 @@
 .msg-card {
   border: 1px solid #eceef3;
   border-radius: 18px;
-  background: #fff;
+  background: var(--sm-surface);
   overflow: hidden;
   transition: opacity 0.2s ease;
 }
@@ -630,11 +630,11 @@
 }
 .msg-card-title strong {
   display: block;
-  color: var(--sm-dark);
+  color: var(--sm-text);
 }
 .msg-card-title span {
   font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--sm-muted);
 }
 .msg-card-body {
   display: grid;
@@ -671,7 +671,7 @@
   font-family: inherit;
   font-family: 'Poppins', sans-serif;
   font-weight: 500;
-  color: #6b7280;
+  color: var(--sm-muted);
 }
 .msg-vars button:hover {
   border-style: solid;
@@ -689,7 +689,7 @@
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--sm-faint);
 }
 .msg-phone {
   min-height: 150px;
@@ -732,7 +732,7 @@
 .msg-count {
   margin-right: auto;
   font-size: 0.76rem;
-  color: #9ca3af;
+  color: var(--sm-faint);
 }
 
 /* Historique */
@@ -746,7 +746,7 @@
   border: 1px solid #eceef3;
   border-left: 4px solid #16a34a;
   border-radius: 14px;
-  background: #fff;
+  background: var(--sm-surface);
 }
 .msg-item.is-todo {
   border-left-color: #f59e0b;
@@ -762,15 +762,15 @@
   font-size: 0.84rem;
 }
 .msg-item-head strong {
-  color: var(--sm-dark);
+  color: var(--sm-text);
 }
 .msg-item-to {
-  color: #4b5563;
+  color: var(--sm-muted);
 }
 .msg-item-date {
   margin-left: auto;
   font-size: 0.76rem;
-  color: #9ca3af;
+  color: var(--sm-faint);
 }
 .msg-item-body {
   margin: 0.55rem 0;
@@ -778,7 +778,7 @@
   border-radius: 10px;
   background: #f7f8fb;
   font-size: 0.84rem;
-  color: #374151;
+  color: var(--sm-text);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -798,7 +798,7 @@
 }
 .msg-state small {
   font-weight: 500;
-  color: #6b7280;
+  color: var(--sm-muted);
 }
 .msg-state.is-sent {
   color: #16a34a;
