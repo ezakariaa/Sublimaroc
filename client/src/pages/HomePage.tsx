@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Col, Container, Row } from 'react-bootstrap';
 import LinkButton from '../components/LinkButton';
 import { Link } from 'react-router-dom';
@@ -22,7 +23,16 @@ const SERVICES = [
 export default function HomePage() {
   const meta = useMeta();
   const categories = useCategories();
-  const featured = useFetch<Product[]>('/products?featured=1&limit=10');
+  const allProducts = useFetch<Product[]>('/products');
+  // Best-sellers : 10 produits tirés au hasard à chaque visite
+  const featured = useMemo(() => {
+    const list = [...(allProducts.data ?? [])];
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return { loading: allProducts.loading, data: list.slice(0, 10) };
+  }, [allProducts.data, allProducts.loading]);
 
   return (
     <>
