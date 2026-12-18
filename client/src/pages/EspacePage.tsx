@@ -118,13 +118,6 @@ export default function EspacePage() {
         to: '/admin/commandes',
       },
       {
-        icon: 'bi-whatsapp',
-        title: 'Messages clients',
-        text: 'Messages envoyés au client à chaque étape : confirmation, production, expédition, livraison.',
-        badge: s?.messagesToSend ? `${s.messagesToSend} à envoyer` : s?.messagesSent ? plural(s.messagesSent, 'envoyé') : undefined,
-        to: '/admin/messages',
-      },
-      {
         icon: 'bi-chat-square-text',
         title: 'Devis & messages',
         text: s?.newQuotes ? `${s.newQuotes} nouvelle(s) demande(s) à traiter.` : 'Demandes de devis, fichiers 3D et messages de contact.',
@@ -187,13 +180,6 @@ export default function EspacePage() {
         badge: s?.optionsCount ? plural(s.optionsCount, 'option') : undefined,
         to: '/admin/options',
       },
-      {
-        icon: 'bi-window-stack',
-        title: 'Bannières hero',
-        text: 'Grand bandeau de l’accueil : tag, titres, description et image de fond.',
-        badge: s?.bannersActive ? `${s.bannersActive} affichée${s.bannersActive > 1 ? 's' : ''}` : undefined,
-        to: '/admin/bannieres',
-      },
     ],
     admin: [
       {
@@ -202,6 +188,20 @@ export default function EspacePage() {
         text: 'Comptes inscrits et rôles (client ou administrateur).',
         badge: s?.usersCount ? plural(s.usersCount, 'inscrit') : undefined,
         to: '/admin/utilisateurs',
+      },
+      {
+        icon: 'bi-window-stack',
+        title: 'Bannières hero',
+        text: 'Grand bandeau de l’accueil : tag, titres, description et image de fond.',
+        badge: s?.bannersActive ? `${s.bannersActive} affichée${s.bannersActive > 1 ? 's' : ''}` : undefined,
+        to: '/admin/bannieres',
+      },
+      {
+        icon: 'bi-whatsapp',
+        title: 'Messages clients',
+        text: 'Messages envoyés au client à chaque étape : confirmation, production, expédition, livraison.',
+        badge: s?.messagesToSend ? `${s.messagesToSend} à envoyer` : s?.messagesSent ? plural(s.messagesSent, 'envoyé') : undefined,
+        to: '/admin/messages',
       },
     ],
   } satisfies Record<string, Shortcut[]>;
