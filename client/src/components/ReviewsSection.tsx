@@ -106,7 +106,10 @@ export default function ReviewsSection() {
   return (
     <section className="rv-section">
       <Container className="text-center">
-        <h2 className="section-title">Ils nous recommandent</h2>
+        <h2 className="section-title">
+          <span className="eyebrow">Avis clients</span>
+          Ils nous recommandent
+        </h2>
         <p className="text-muted mb-3">La confiance de nos clients est notre meilleure publicité.</p>
         <div className="rv-score">
           <Stars value={Math.round(avg)} />
