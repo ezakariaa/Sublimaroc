@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Modal, Spinner } from 'react-bootstrap';
-import { BannerText, DEFAULT_BANNER, PRICE_MODES, PriceStamp, bannerBackground } from '../../components/HeroBanner';
+import { BannerPriceBadge, BannerText, DEFAULT_BANNER, PRICE_MODES, PriceRibbon, bannerBackground } from '../../components/HeroBanner';
 import { api, fileUrl } from '../../lib/api';
 import type { HeroBanner } from '../../lib/types';
 
@@ -19,7 +19,7 @@ interface Props {
 
 const LIMITS = { tag: 60, title: 120, highlight: 80, description: 320, priceUnit: 24, priceNote: 70 } as const;
 
-const NO_PRICE = { price: null, priceMode: 'from' as const, priceUnit: '', priceNote: '' };
+const NO_PRICE = { price: null, priceMode: 'from' as const, priceUnit: '', priceNote: '', priceStyle: 'tag' as const };
 
 /** « 2,50 » → 2.5 ; vide → null ; illisible → NaN */
 const parseAmount = (v: string) => {
@@ -140,11 +140,12 @@ export default function BannerFormModal({ banner, nextOrder, prefill, onClose, o
               </button>
             </div>
             <div className={`bn-preview hero${draft.image ? ' has-image' : ''}`} style={bannerBackground(draft)}>
+              <PriceRibbon key={`r${previewKey}${draft.priceStyle}`} banner={preview} />
               <div className="bn-preview-inner">
-                <BannerText key={previewKey} banner={preview} />
+                <BannerText key={`t${previewKey}${draft.priceStyle}`} banner={preview} />
               </div>
               <div className="bn-preview-stamp">
-                <PriceStamp key={`s${previewKey}`} banner={preview} delay={0.6} />
+                <BannerPriceBadge key={`s${previewKey}${draft.priceStyle}`} banner={preview} delay={0.6} />
               </div>
             </div>
           </section>
@@ -235,6 +236,26 @@ export default function BannerFormModal({ banner, nextOrder, prefill, onClose, o
                     <i className="bi bi-x-circle" /> Retirer le prix
                   </button>
                 )}
+              </div>
+              <div className="bn-styles" role="radiogroup" aria-label="Style du prix">
+                <span className="bn-styles-label">Style</span>
+                {([
+                  { key: 'card', label: 'Encart sous le texte', icon: 'bi-card-text' },
+                  { key: 'stamp', label: 'Pastille ronde', icon: 'bi-patch-check' },
+                  { key: 'tag', label: 'Étiquette suspendue', icon: 'bi-tag' },
+                  { key: 'ribbon', label: 'Ruban en coin', icon: 'bi-bookmark-star' },
+                ] as const).map((st) => (
+                  <button
+                    key={st.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={draft.priceStyle === st.key}
+                    className={`bn-style ${draft.priceStyle === st.key ? 'is-on' : ''}`}
+                    onClick={() => set('priceStyle', st.key)}
+                  >
+                    <i className={`bi ${st.icon}`} /> {st.label}
+                  </button>
+                ))}
               </div>
               <div className="bn-modes" role="radiogroup" aria-label="Affichage du prix">
                 {PRICE_MODES.map((m) => (

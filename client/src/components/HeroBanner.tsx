@@ -5,7 +5,7 @@ import { useFetch } from '../lib/hooks';
 import type { BannerPriceMode, HeroBanner } from '../lib/types';
 
 export type BannerContent = Pick<HeroBanner, 'tag' | 'title' | 'highlight' | 'description' | 'image' | 'overlay'> &
-  Partial<Pick<HeroBanner, 'price' | 'priceMode' | 'priceUnit' | 'priceNote'>>;
+  Partial<Pick<HeroBanner, 'price' | 'priceMode' | 'priceUnit' | 'priceNote' | 'priceStyle'>>;
 
 /** Façons d'afficher le prix : libellé (admin), texte avant et après le montant, précision par défaut */
 export const PRICE_MODES: { key: BannerPriceMode; label: string; icon: string; prefix: string; suffix: string; note?: string; ring: string }[] = [
@@ -65,6 +65,80 @@ export function PriceStamp({ banner, animate = true, delay = 0.9 }: { banner: Ba
   );
 }
 
+/** Étiquette de prix suspendue (style par défaut) */
+export function PriceTag({ banner, animate = true, delay = 0.9 }: { banner: BannerContent; animate?: boolean; delay?: number }) {
+  if (banner.price === null || banner.price === undefined) return null;
+  const mode = PRICE_MODES.find((m) => m.key === banner.priceMode) ?? PRICE_MODES[0];
+  const unit = mode.key === 'custom' ? banner.priceUnit?.trim() ?? '' : mode.suffix.replace(/^\/\s*/, '');
+  const note = banner.priceNote?.trim() || mode.note;
+  return (
+    <div
+      className={`price-tag${animate ? '' : ' is-static'}`}
+      style={{ animationDelay: `${delay}s, ${delay + 0.9}s` }}
+      aria-label={[mode.prefix, `${amountFormat.format(banner.price)} DH`, unit && `par ${unit}`, note].filter(Boolean).join(' ')}
+    >
+      <span className="pt-string" aria-hidden />
+      <div className="pt-body" aria-hidden>
+        <span className="pt-hole" />
+        {mode.prefix && <span className="pt-prefix">{mode.prefix}</span>}
+        <div className="pt-amount">
+          <strong>{amountFormat.format(banner.price)}</strong>
+          <span>DH</span>
+        </div>
+        {unit && <span className="pt-unit">par {unit}</span>}
+        {note && <span className="pt-note">{note}</span>}
+      </div>
+    </div>
+  );
+}
+
+/** Encart prix sous le texte */
+function PriceCard({ banner, delay }: { banner: BannerContent; delay: number }) {
+  if (banner.price === null || banner.price === undefined) return null;
+  const mode = PRICE_MODES.find((m) => m.key === banner.priceMode) ?? PRICE_MODES[0];
+  const suffix = mode.key === 'custom' ? (banner.priceUnit?.trim() ? `/ ${banner.priceUnit.trim()}` : '') : mode.suffix;
+  const note = banner.priceNote?.trim() || mode.note;
+  return (
+    <div className="hero-price hero-in" style={{ animationDelay: `${delay}s` }}>
+      <span className="hp-icon" aria-hidden>
+        <i className={`bi ${mode.key === 'quantity' ? 'bi-graph-down-arrow' : 'bi-tag-fill'}`} />
+      </span>
+      <div className="hp-body">
+        {mode.prefix && <span className="hp-prefix">{mode.prefix}</span>}
+        <div className="hp-amount">
+          <strong>{amountFormat.format(banner.price)}</strong>
+          <span className="hp-cur">DH</span>
+          {suffix && <span className="hp-unit">{suffix}</span>}
+        </div>
+        {note && <small className="hp-note">{note}</small>}
+      </div>
+    </div>
+  );
+}
+
+/** Ruban en diagonale dans le coin du hero */
+export function PriceRibbon({ banner, animate = true }: { banner: BannerContent; animate?: boolean }) {
+  if (banner.price === null || banner.price === undefined || banner.priceStyle !== 'ribbon') return null;
+  const text = priceSummary(banner);
+  const note = banner.priceNote?.trim() || (PRICE_MODES.find((m) => m.key === banner.priceMode) ?? PRICE_MODES[0]).note;
+  return (
+    <div className={`price-ribbon${animate ? '' : ' is-static'}`} aria-label={[text, note].filter(Boolean).join(' · ')}>
+      <span aria-hidden>
+        <strong>{text}</strong>
+        {note && <small>{note}</small>}
+      </span>
+    </div>
+  );
+}
+
+/** Prix de la bannière dans le style choisi (pastille ou étiquette, colonne de droite) */
+export function BannerPriceBadge(props: { banner: BannerContent; animate?: boolean; delay?: number }) {
+  const style = props.banner.priceStyle ?? 'tag';
+  if (style === 'stamp') return <PriceStamp {...props} />;
+  if (style === 'tag') return <PriceTag {...props} />;
+  return null;
+}
+
 /** Texte affiché tant qu'aucune bannière n'est enregistrée */
 export const DEFAULT_BANNER: BannerContent = {
   tag: 'Atelier d’impression au Maroc',
@@ -120,6 +194,7 @@ export function BannerText({ banner, animate = true }: { banner: BannerContent; 
           {banner.description}
         </p>
       )}
+      {banner.priceStyle === 'card' && <PriceCard banner={banner} delay={0.55 + all.length * 0.09} />}
     </div>
   );
 }
@@ -141,6 +216,7 @@ export default function HeroSection({ aside }: { aside?: ReactNode }) {
 
   // Pas de texte par défaut pendant le chargement : il serait aussitôt remplacé
   const ready = !loading || Boolean(error);
+  const sidePrice = current?.price != null && (current.priceStyle ?? 'tag') !== 'card' && current.priceStyle !== 'ribbon';
 
   return (
     <section
@@ -149,9 +225,10 @@ export default function HeroSection({ aside }: { aside?: ReactNode }) {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
+      {ready && current && <PriceRibbon key={`r${index}`} banner={current} />}
       <Container className="py-lg-3">
         <Row className="align-items-center g-5">
-          <Col lg={aside ? 6 : current?.price != null ? 7 : 8} className={`hero-copy${ready ? '' : ' is-loading'}`}>
+          <Col lg={aside ? 6 : sidePrice ? 7 : 8} className={`hero-copy${ready ? '' : ' is-loading'}`}>
             {ready && current && <BannerText key={index} banner={current} />}
             {ready && count > 1 && (
               <div className="hero-dots" role="tablist" aria-label="Bannières">
@@ -171,9 +248,9 @@ export default function HeroSection({ aside }: { aside?: ReactNode }) {
               </div>
             )}
           </Col>
-          {!aside && ready && current?.price != null && (
+          {!aside && ready && sidePrice && (
             <Col lg={5} className="hero-stamp-col">
-              <PriceStamp key={index} banner={current} />
+              <BannerPriceBadge key={index} banner={current} />
             </Col>
           )}
           {aside && (

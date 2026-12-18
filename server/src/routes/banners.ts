@@ -26,6 +26,8 @@ const bannerSchema = z.object({
   priceUnit: text(24),
   /** Précision sous le prix (« livraison comprise », « dès 50 pièces »…) */
   priceNote: text(70),
+  /** Style du prix : encart sous le texte, pastille ronde, étiquette suspendue ou ruban en coin */
+  priceStyle: z.enum(['card', 'stamp', 'tag', 'ribbon']).default('tag'),
   image: z
     .string()
     .trim()

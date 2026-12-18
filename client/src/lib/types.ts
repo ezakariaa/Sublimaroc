@@ -294,6 +294,7 @@ export interface HeroBanner {
   priceMode: BannerPriceMode;
   priceUnit: string;
   priceNote: string;
+  priceStyle: 'card' | 'stamp' | 'tag' | 'ribbon';
   image: string;
   overlay: number;
   active: boolean;
