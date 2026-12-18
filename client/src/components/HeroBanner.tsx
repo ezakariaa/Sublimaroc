@@ -151,7 +151,7 @@ export const DEFAULT_BANNER: BannerContent = {
 };
 
 /** Durée d'affichage de chaque bannière quand plusieurs sont actives */
-const ROTATE_MS = 7000;
+const ROTATE_MS = 5000;
 
 const words = (text: string) => text.split(/\s+/).filter(Boolean);
 

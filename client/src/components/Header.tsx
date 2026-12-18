@@ -8,6 +8,8 @@ import MegaMenu, { MEGA_OPEN_EVENT, SHOP_MENU } from './MegaMenu';
 import CategoryBar from './CategoryBar';
 import { formatPrice } from '../lib/format';
 import { useTheme } from '../lib/theme';
+import { useWishlist } from '../context/WishlistContext';
+import NotificationBell from './NotificationBell';
 
 export function Brand() {
   return (
@@ -26,6 +28,7 @@ export function Brand() {
 
 export default function Header() {
   const { count } = useCart();
+  const { count: wishCount } = useWishlist();
   const { user, logout } = useAuth();
   const { theme, toggle: toggleTheme } = useTheme();
   const meta = useMeta();
@@ -100,6 +103,11 @@ export default function Header() {
               <i className="bi bi-moon-stars-fill" aria-hidden />
               <i className="bi bi-sun-fill" aria-hidden />
             </button>
+            <Link to="/favoris" className="icon-btn" title="Mes favoris" aria-label="Mes favoris" onClick={close}>
+              <i className={`bi ${wishCount ? 'bi-heart-fill text-wish' : 'bi-heart'}`} />
+              {wishCount > 0 && <span className="wish-count">{wishCount > 99 ? '99+' : wishCount}</span>}
+            </Link>
+            <NotificationBell onNavigate={close} />
             {user ? (
               <Link to="/espace" className={`espace-link${user.admin ? ' is-admin' : ''}`} title="Mon espace" onClick={close}>
                 <i className="bi bi-person-fill espace-link-icon" />

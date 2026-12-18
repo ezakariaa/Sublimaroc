@@ -18,11 +18,13 @@ import './styles/stock.css';
 import './styles/orders.css';
 import './styles/reviews.css';
 import './styles/banners.css';
+import './styles/header-extras.css';
 import './styles/theme.css';
 import './styles/theme-dark.css';
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
+import { WishlistProvider } from './context/WishlistContext';
 import { MetaProvider } from './context/MetaContext';
 
 createRoot(document.getElementById('root')!).render(
@@ -31,7 +33,9 @@ createRoot(document.getElementById('root')!).render(
       <MetaProvider>
         <AuthProvider>
           <CartProvider>
-            <App />
+            <WishlistProvider>
+              <App />
+            </WishlistProvider>
           </CartProvider>
         </AuthProvider>
       </MetaProvider>

@@ -4,6 +4,7 @@ import type { Product } from '../lib/types';
 import { formatPrice } from '../lib/format';
 import { startingPrice } from '../lib/pricing';
 import ProductImage from './ProductImage';
+import WishlistButton from './WishlistButton';
 
 export default function ProductCard({ product }: { product: Product }) {
   const from = startingPrice(product);
@@ -17,7 +18,8 @@ export default function ProductCard({ product }: { product: Product }) {
     <Link to={`/produit/${product.slug}`} className="product-card d-flex flex-column text-decoration-none">
       <div className="position-relative">
         <ProductImage src={product.images[0]} name={product.name} categoryId={product.categoryId} showName={false} />
-        <div className="position-absolute top-0 start-0 p-2 d-flex gap-1 flex-wrap">
+        <WishlistButton productId={product.id} />
+        <div className="position-absolute top-0 start-0 p-2 pe-5 d-flex gap-1 flex-wrap">
           {discount > 0 && <Badge bg="danger">-{discount}%</Badge>}
           {(product.personalization.text || product.personalization.image) && (
             <Badge bg="light" text="dark">

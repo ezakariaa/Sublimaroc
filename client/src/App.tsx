@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage';
 import ShopPage from './pages/ShopPage';
 import ProductPage from './pages/ProductPage';
 import CartPage from './pages/CartPage';
+import WishlistPage from './pages/WishlistPage';
 import CheckoutPage from './pages/CheckoutPage';
 import OrderConfirmationPage from './pages/OrderConfirmationPage';
 import TrackOrderPage from './pages/TrackOrderPage';
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="boutique/:categorySlug" element={<ShopPage />} />
           <Route path="produit/:slug" element={<ProductPage />} />
           <Route path="panier" element={<CartPage />} />
+          <Route path="favoris" element={<WishlistPage />} />
           <Route path="commande" element={<CheckoutPage />} />
           <Route path="commande/confirmation/:number" element={<OrderConfirmationPage />} />
           <Route path="suivi" element={<TrackOrderPage />} />

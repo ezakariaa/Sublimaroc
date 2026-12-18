@@ -3,6 +3,7 @@ import { Alert, Col, Container, Row, Spinner, Toast, ToastContainer } from 'reac
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Loading from '../components/Loading';
 import ProductImage from '../components/ProductImage';
+import WishlistButton from '../components/WishlistButton';
 import ProductCard from '../components/ProductCard';
 import FileDropzone from '../components/FileDropzone';
 import { useCategories, useFetch } from '../lib/hooks';
@@ -421,6 +422,9 @@ function ProductDetail({ product }: { product: Product }) {
               <a className="pp-whatsapp" href={whatsappLink(meta.whatsapp, waText)} target="_blank" rel="noreferrer">
                 <i className="bi bi-whatsapp" /> Commander via WhatsApp
               </a>
+              <div className="text-center">
+                <WishlistButton productId={product.id} variant="page" />
+              </div>
             </div>
           </Col>
         </Row>
