@@ -347,3 +347,23 @@
     transform: scale(0.42);
   }
 }
+
+/* Hauteur du hero de l'accueil (texte centré verticalement) */
+.hero-home {
+  display: flex;
+  align-items: center;
+  min-height: 540px;
+}
+.hero-home > .container {
+  width: 100%;
+}
+@media (max-width: 991.98px) {
+  .hero-home {
+    min-height: 440px;
+  }
+}
+@media (max-width: 575.98px) {
+  .hero-home {
+    min-height: 400px;
+  }
+}

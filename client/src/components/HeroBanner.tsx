@@ -85,7 +85,7 @@ export default function HeroSection({ aside }: { aside?: ReactNode }) {
 
   return (
     <section
-      className={`hero py-4 py-lg-5${current?.image && ready ? ' has-image' : ''}`}
+      className={`hero hero-home py-4 py-lg-5${current?.image && ready ? ' has-image' : ''}`}
       style={ready && current ? bannerBackground(current) : undefined}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
