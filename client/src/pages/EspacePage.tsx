@@ -14,6 +14,7 @@ interface AdminStats {
   newQuotes: number;
   usersCount: number;
   optionsCount?: number;
+  bannersActive?: number;
   purchasesMonth?: number;
   purchasesCount?: number;
   stockItems?: number;
@@ -172,6 +173,13 @@ export default function EspacePage() {
         text: 'Couleurs, tailles, finitions : un titre et ses valeurs, réutilisables.',
         badge: s?.optionsCount ? plural(s.optionsCount, 'option') : undefined,
         to: '/admin/options',
+      },
+      {
+        icon: 'bi-window-stack',
+        title: 'Bannières hero',
+        text: 'Grand bandeau de l’accueil : tag, titres, description et image de fond.',
+        badge: s?.bannersActive ? `${s.bannersActive} affichée${s.bannersActive > 1 ? 's' : ''}` : undefined,
+        to: '/admin/bannieres',
       },
     ],
     admin: [

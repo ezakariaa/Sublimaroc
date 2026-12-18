@@ -34,6 +34,26 @@ export interface ProductOption {
   values: OptionValue[];
 }
 
+/** Bannière du hero de l'accueil (collection `banners`) */
+export interface HeroBanner {
+  id: string;
+  /** Petite étiquette au-dessus du titre (« Atelier d’impression au Maroc ») */
+  tag: string;
+  /** Début du titre, en blanc */
+  title: string;
+  /** Fin du titre, en dégradé animé */
+  highlight: string;
+  description: string;
+  /** Image de fond (`/api/files/...`) ; vide : fond par défaut */
+  image: string;
+  /** Assombrissement de l'image, en % */
+  overlay: number;
+  active: boolean;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** Option de la bibliothèque (collection `options`), copiée dans les produits */
 export interface OptionSet {
   id: string;

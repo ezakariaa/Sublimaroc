@@ -29,6 +29,7 @@ const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'));
 const AdminQuotes = lazy(() => import('./pages/admin/AdminQuotes'));
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
 const AdminOptions = lazy(() => import('./pages/admin/AdminOptions'));
+const AdminBanners = lazy(() => import('./pages/admin/AdminBanners'));
 const AdminPurchases = lazy(() => import('./pages/admin/AdminPurchases'));
 const AdminStock = lazy(() => import('./pages/admin/AdminStock'));
 const AdminMessages = lazy(() => import('./pages/admin/AdminMessages'));
@@ -80,6 +81,7 @@ export default function App() {
           <Route path="produits/impression" element={<AdminProducts kind="print" />} />
           <Route path="categories" element={<AdminCategories />} />
           <Route path="options" element={<AdminOptions />} />
+          <Route path="bannieres" element={<AdminBanners />} />
           <Route path="achats" element={<AdminPurchases />} />
           <Route path="stock" element={<AdminStock />} />
           <Route path="commandes" element={<AdminOrders />} />

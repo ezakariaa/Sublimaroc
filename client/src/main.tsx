@@ -17,6 +17,7 @@ import './styles/purchases.css';
 import './styles/stock.css';
 import './styles/orders.css';
 import './styles/reviews.css';
+import './styles/banners.css';
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';

@@ -280,3 +280,18 @@ export interface CustomerMessage {
   createdAt: string;
   sentAt?: string;
 }
+
+/** Bannière du hero de l'accueil (collection `banners`) */
+export interface HeroBanner {
+  id: string;
+  tag: string;
+  title: string;
+  highlight: string;
+  description: string;
+  image: string;
+  overlay: number;
+  active: boolean;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}

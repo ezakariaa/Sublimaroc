@@ -19,6 +19,7 @@ adminRouter.get('/stats', async (_req, res) => {
     store.list<Purchase>('purchases'),
   ]);
   const messages = await store.list<{ state: string }>('messages');
+  const banners = await store.list<{ active: boolean }>('banners');
   const stock = await computeStock();
   const valid = orders.filter((o) => o.status !== 'cancelled');
   const monthKey = new Date().toISOString().slice(0, 7);
@@ -47,6 +48,7 @@ adminRouter.get('/stats', async (_req, res) => {
     quotesCount: quotes.length,
     usersCount: users.length,
     optionsCount: optionSets.length,
+    bannersActive: banners.filter((b) => b.active).length,
     purchasesMonth: round2(purchases.filter((p) => p.date.startsWith(monthKey)).reduce((s, p) => s + p.total, 0)),
     purchasesCount: purchases.length,
     stockItems: stock.length,

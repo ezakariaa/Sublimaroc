@@ -56,8 +56,8 @@ export const api = {
    * Envoie un fichier, enregistré en base64 dans Firestore. Les images du site (produits, catégories)
    * sont d'abord réduites ; les fichiers des clients sont envoyés tels quels pour garder la qualité d'impression.
    */
-  upload: async (file: File, folder: 'customizations' | 'quotes' | 'products' | 'categories' | 'suppliers' = 'customizations') => {
-    const blob: File = folder === 'products' || folder === 'categories' || folder === 'suppliers' ? await compressImage(file) : file;
+  upload: async (file: File, folder: 'customizations' | 'quotes' | 'products' | 'categories' | 'suppliers' | 'banners' = 'customizations') => {
+    const blob: File = ['products', 'categories', 'suppliers', 'banners'].includes(folder) ? await compressImage(file) : file;
     if (blob.size <= DIRECT_UPLOAD_MAX) {
       const fd = new FormData();
       fd.append('file', blob);
