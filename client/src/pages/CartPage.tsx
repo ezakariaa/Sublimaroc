@@ -1,18 +1,36 @@
-import { useRef } from "react";
-import { Button, Card, Col, Container, Form, InputGroup, Row } from "react-bootstrap";
+import { useEffect, useRef } from "react";
+import { Col, Container, Row } from "react-bootstrap";
+import { Link } from "react-router-dom";
 import CheckoutPanel from "../components/CheckoutPanel";
 import LinkButton from "../components/LinkButton";
-import { Link } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import ProductImage from "../components/ProductImage";
-import { useCart } from "../context/CartContext";
+import { useCart, type CartItem } from "../context/CartContext";
 import { fileUrl, openStoredFile } from "../lib/api";
 import { formatPrice } from "../lib/format";
+import { useFetch } from "../lib/hooks";
+import type { Product } from "../lib/types";
+
+/** Prochain palier de prix dégressif pour un article, s'il y en a un */
+function nextTier(item: CartItem) {
+  return [...(item.tiers ?? [])]
+    .sort((a, b) => a.min - b.min)
+    .find((t) => t.min > item.qty && t.price < item.basePrice);
+}
 
 export default function CartPage() {
   const cart = useCart();
   // commande envoyée : le panier vidé ne doit pas s'afficher avant la page de confirmation
   const placed = useRef(false);
+
+  // Prix, paliers et options toujours à jour avec le catalogue
+  const products = useFetch<Product[]>("/products");
+  const { sync } = cart;
+  useEffect(() => {
+    if (products.data) sync(products.data);
+  }, [products.data, sync]);
+
+  const productOf = (id: string) => products.data?.find((p) => p.id === id);
 
   if (cart.items.length === 0 && !placed.current) {
     return (
@@ -30,121 +48,136 @@ export default function CartPage() {
     );
   }
 
+  const count = cart.items.reduce((n, i) => n + i.qty, 0);
+
   return (
     <>
-      <PageHeader title="Panier &amp; commande" crumbs={[{ label: "Panier" }]} />
+      <PageHeader title="Panier & commande" crumbs={[{ label: "Panier" }]} />
       <Container>
         <Row className="g-4">
-          <Col lg={7} xl={7}>
-            <div className="co-cart-head">
-              <h2>
-                Votre panier <span>{cart.items.reduce((n, i) => n + i.qty, 0)} article{cart.items.reduce((n, i) => n + i.qty, 0) > 1 ? 's' : ''}</span>
-              </h2>
-              <strong>{formatPrice(cart.subtotal)}</strong>
-            </div>
-            {cart.items.map((item) => {
-              const unit = cart.unitPriceOf(item);
-              return (
-                <Card key={item.key} className="mb-3 border-0 shadow-sm">
-                  <Card.Body className="d-flex gap-3 align-items-start">
-                    <Link
-                      to={`/produit/${item.slug}`}
-                      style={{ width: 96, flexShrink: 0 }}
-                      className="rounded-3 overflow-hidden"
-                    >
-                      <ProductImage
-                        src={item.image}
-                        name={item.name}
-                        categoryId={item.categoryId ?? ""}
-                        showName={false}
-                      />
-                    </Link>
-                    <div className="flex-grow-1">
-                      <div className="d-flex justify-content-between gap-2">
-                        <Link
-                          to={`/produit/${item.slug}`}
-                          className="fw-semibold text-dark"
-                        >
-                          {item.name}
-                        </Link>
-                        <Button
-                          variant="link"
-                          className="text-danger p-0"
-                          onClick={() => cart.remove(item.key)}
-                          aria-label="Retirer"
-                        >
-                          <i className="bi bi-trash" />
-                        </Button>
-                      </div>
-                      <div className="small text-muted">
-                        {Object.entries(item.options).map(([k, v]) => (
-                          <span key={k} className="me-3">
-                            {k} : {v}
-                          </span>
-                        ))}
-                        {item.customText && (
-                          <div>Texte : « {item.customText} »</div>
+          <Col lg={7} className="co-cart-col">
+            <div className="co-cart">
+              <div className="co-cart-head">
+                <h2>
+                  Votre panier <span>{count} article{count > 1 ? "s" : ""}</span>
+                </h2>
+                <strong>{formatPrice(cart.subtotal)}</strong>
+              </div>
+
+              <div className="co-items">
+                {cart.items.map((item) => {
+                  const unit = cart.unitPriceOf(item);
+                  const tier = nextTier(item);
+                  const product = productOf(item.productId);
+                  const reduced = unit < item.basePrice + item.optionsDelta;
+                  // photo de la valeur choisie (ex. mug à anse rouge), sinon photo du produit
+                  const valueImage = product?.options
+                    .map((o) => o.values.find((x) => x.label === item.options[o.name])?.images?.[0])
+                    .find(Boolean);
+                  return (
+                    <article key={item.key} className="co-item">
+                      <Link to={`/produit/${item.slug}`} className="co-item-img">
+                        <ProductImage src={valueImage ?? item.image} name={item.name} categoryId={item.categoryId ?? ""} showName={false} />
+                      </Link>
+
+                      <div className="co-item-main">
+                        <div className="co-item-top">
+                          <Link to={`/produit/${item.slug}`} className="co-item-name">
+                            {item.name}
+                          </Link>
+                          <button type="button" className="co-item-remove" onClick={() => cart.remove(item.key)} aria-label={`Retirer ${item.name}`} title="Retirer">
+                            <i className="bi bi-trash3" />
+                          </button>
+                        </div>
+
+                        {(Object.keys(item.options).length > 0 || item.customText || item.customImageUrl) && (
+                          <ul className="co-opts">
+                            {Object.entries(item.options).map(([k, v]) => {
+                              const value = product?.options.find((o) => o.name === k)?.values.find((x) => x.label === v);
+                              return (
+                                <li key={k}>
+                                  {value?.hex && <span className="co-swatch" style={{ background: value.hex }} />}
+                                  <span className="co-opt-name">{k}</span>
+                                  <strong>{v}</strong>
+                                  {!!value?.priceDelta && <em>+{formatPrice(value.priceDelta)}</em>}
+                                </li>
+                              );
+                            })}
+                            {item.customText && (
+                              <li className="is-wide">
+                                <i className="bi bi-fonts" />
+                                <span className="co-opt-name">Texte</span>
+                                <strong>« {item.customText} »</strong>
+                              </li>
+                            )}
+                            {item.customImageUrl && (
+                              <li>
+                                <i className="bi bi-image" />
+                                <a
+                                  href={fileUrl(item.customImageUrl)}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    void openStoredFile(item.customImageUrl!);
+                                  }}
+                                >
+                                  Fichier joint
+                                </a>
+                              </li>
+                            )}
+                          </ul>
                         )}
-                        {item.customImageUrl && (
-                          <div>
-                            <a
-                              href={fileUrl(item.customImageUrl)}
-                              target="_blank"
-                              rel="noreferrer"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                void openStoredFile(item.customImageUrl!);
-                              }}
-                            >
-                              <i className="bi bi-image me-1" />
-                              Fichier joint
-                            </a>
+
+                        <div className="co-item-bottom">
+                          <div className="co-qty" role="group" aria-label={`Quantité de ${item.name}`}>
+                            <button type="button" onClick={() => cart.setQty(item.key, item.qty - 1)} disabled={item.qty <= item.minQty} aria-label="Diminuer">
+                              <i className="bi bi-dash" />
+                            </button>
+                            <input
+                              type="number"
+                              min={item.minQty}
+                              value={item.qty}
+                              aria-label="Quantité"
+                              onChange={(e) => cart.setQty(item.key, Number(e.target.value) || item.minQty)}
+                            />
+                            <button type="button" onClick={() => cart.setQty(item.key, item.qty + 1)} aria-label="Augmenter">
+                              <i className="bi bi-plus" />
+                            </button>
                           </div>
-                        )}
-                      </div>
-                      <div className="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
-                        <InputGroup size="sm" style={{ width: 130 }}>
-                          <Button
-                            variant="outline-secondary"
-                            onClick={() => cart.setQty(item.key, item.qty - 1)}
-                          >
-                            −
-                          </Button>
-                          <Form.Control
-                            className="text-center"
-                            type="number"
-                            value={item.qty}
-                            onChange={(e) =>
-                              cart.setQty(item.key, Number(e.target.value) || 1)
-                            }
-                          />
-                          <Button
-                            variant="outline-secondary"
-                            onClick={() => cart.setQty(item.key, item.qty + 1)}
-                          >
-                            +
-                          </Button>
-                        </InputGroup>
-                        <div className="text-end">
-                          <div className="small text-muted">
-                            {formatPrice(unit)} / u.
-                          </div>
-                          <div className="fw-bold">
-                            {formatPrice(unit * item.qty)}
+                          <div className="co-item-price">
+                            <small>
+                              {reduced && <del>{formatPrice(item.basePrice + item.optionsDelta)}</del>} {formatPrice(unit)} / u.
+                            </small>
+                            <strong>{formatPrice(unit * item.qty)}</strong>
                           </div>
                         </div>
+
+                        {tier ? (
+                          <button type="button" className="co-tier" onClick={() => cart.setQty(item.key, tier.min)}>
+                            <i className="bi bi-graph-down-arrow" />
+                            Dès {tier.min} pièces : <strong>{formatPrice(tier.price + item.optionsDelta)} / u.</strong>
+                            <span>Passer à {tier.min}</span>
+                          </button>
+                        ) : (
+                          reduced && (
+                            <div className="co-tier is-done">
+                              <i className="bi bi-check2-circle" /> Prix dégressif appliqué
+                            </div>
+                          )
+                        )}
                       </div>
-                    </div>
-                  </Card.Body>
-                </Card>
-              );
-            })}
-            <Link to="/boutique">
-              <i className="bi bi-arrow-left me-1" />
-              Continuer mes achats
-            </Link>
+                    </article>
+                  );
+                })}
+              </div>
+
+              <Link to="/boutique" className="co-continue">
+                <i className="bi bi-arrow-left" /> Continuer mes achats
+              </Link>
+            </div>
           </Col>
-          <Col lg={5} xl={5}>
+          <Col lg={5}>
             <CheckoutPanel onPlaced={() => (placed.current = true)} />
           </Col>
         </Row>

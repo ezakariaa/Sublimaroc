@@ -38,6 +38,8 @@ interface CartContextValue {
   setQty: (key: string, qty: number) => void;
   remove: (key: string) => void;
   clear: () => void;
+  /** remet à jour prix, paliers et options des articles avec les produits actuels du catalogue */
+  sync: (products: Product[]) => void;
   unitPriceOf: (item: CartItem) => number;
 }
 
@@ -74,7 +76,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const key = [product.id, JSON.stringify(options), customText ?? '', customImageUrl ?? ''].join('|');
         setItems((prev) => {
           const existing = prev.find((i) => i.key === key);
-          if (existing) return prev.map((i) => (i.key === key ? { ...i, qty: i.qty + qty } : i));
+          if (existing)
+            return prev.map((i) =>
+              i.key === key
+                ? { ...i, qty: i.qty + qty, basePrice: product.basePrice, tiers: product.quantityTiers, optionsDelta: optionsDelta(product, options) }
+                : i,
+            );
           return [
             ...prev,
             {
@@ -100,6 +107,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setItems((prev) => prev.map((i) => (i.key === key ? { ...i, qty: Math.max(i.minQty, qty) } : i))),
       remove: (key) => setItems((prev) => prev.filter((i) => i.key !== key)),
       clear: () => setItems([]),
+      sync: (products) =>
+        setItems((prev) => {
+          let changed = false;
+          const next = prev.map((i) => {
+            const p = products.find((x) => x.id === i.productId);
+            if (!p) return i;
+            const fresh = {
+              ...i,
+              name: p.name,
+              basePrice: p.basePrice,
+              tiers: p.quantityTiers ?? [],
+              minQty: p.minQty ?? 1,
+              optionsDelta: optionsDelta(p, i.options),
+            };
+            fresh.qty = Math.max(fresh.minQty, i.qty);
+            if (JSON.stringify(fresh) !== JSON.stringify(i)) changed = true;
+            return fresh;
+          });
+          return changed ? next : prev;
+        }),
     };
   }, [items, meta]);
 
