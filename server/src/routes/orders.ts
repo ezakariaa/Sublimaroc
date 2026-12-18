@@ -6,7 +6,7 @@ import { computeUnitPrice, round2 } from '../lib/pricing.js';
 import { defaultShipping, shippingQuote } from '../lib/shipping.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import { HttpError } from '../middleware/errors.js';
-import type { Carrier, Order, OrderItem, OrderStatus, Product } from '../types.js';
+import type { Carrier, Order, OrderItem, OrderStatus, PaymentKind, PaymentMethod, Product } from '../types.js';
 import { notifyOrderStatus } from '../lib/notify.js';
 
 export const ordersRouter = Router();
@@ -36,7 +36,8 @@ const createOrderSchema = z.object({
     address: z.string().min(5, 'Adresse requise'),
   }),
   note: z.string().max(1000).optional(),
-  paymentMethod: z.enum(['cod', 'transfer']).default('cod'),
+  /** identifiant du mode de paiement choisi ; « cod » / « transfer » quand aucun mode n'est configuré */
+  paymentMethod: z.string().trim().max(80).default('cod'),
   /** transporteur choisi ; obligatoire dès qu'au moins un transporteur est actif */
   carrierId: z.string().max(80).optional(),
 });
@@ -81,6 +82,16 @@ ordersRouter.post('/', async (req, res) => {
     shipping = quote.price;
     carrier = { id: chosen.id, name: chosen.name, delay: quote.delay, trackingUrl: chosen.trackingUrl || undefined };
   }
+  // Paiement : un des modes actifs de l'admin ; sans mode configuré, à la livraison ou virement
+  const methods = (await store.list<PaymentMethod>('paymentMethods')).filter((m) => m.active);
+  let paymentMethod: PaymentKind = data.paymentMethod === 'transfer' ? 'transfer' : 'cod';
+  let payment: Order['payment'];
+  if (methods.length > 0) {
+    const chosen = methods.find((m) => m.id === data.paymentMethod);
+    if (!chosen) throw new HttpError(400, 'Choisissez un mode de paiement.');
+    paymentMethod = chosen.kind;
+    payment = { id: chosen.id, name: chosen.name, ...(chosen.instructions ? { instructions: chosen.instructions } : {}) };
+  }
   const seq = await store.nextSequence('orders');
   const now = nowIso();
   const order: Omit<Order, 'id'> = {
@@ -89,7 +100,8 @@ ordersRouter.post('/', async (req, res) => {
     items,
     customer: { ...data.customer, email: data.customer.email || undefined },
     note: data.note,
-    paymentMethod: data.paymentMethod,
+    paymentMethod,
+    ...(payment ? { payment } : {}),
     subtotal,
     shipping,
     ...(carrier ? { carrier } : {}),

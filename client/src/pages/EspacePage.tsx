@@ -21,6 +21,8 @@ interface AdminStats {
   stockAlerts?: number;
   carriersActive?: number;
   carriersCount?: number;
+  paymentMethodsActive?: number;
+  paymentMethodsCount?: number;
   messagesToSend?: number;
   messagesSent?: number;
   productsCount: number;
@@ -202,6 +204,17 @@ export default function EspacePage() {
             ? plural(s.carriersCount, 'transporteur')
             : undefined,
         to: '/admin/livraison',
+      },
+      {
+        icon: 'bi-wallet2',
+        title: 'Modes de paiement',
+        text: 'Moyens de paiement proposés à la commande : à la livraison, virement, Cash Plus… avec RIB et instructions.',
+        badge: s?.paymentMethodsActive
+          ? `${s.paymentMethodsActive} proposé${s.paymentMethodsActive > 1 ? 's' : ''}`
+          : s?.paymentMethodsCount
+            ? plural(s.paymentMethodsCount, 'mode')
+            : undefined,
+        to: '/admin/paiement',
       },
     ],
   } satisfies Record<string, Shortcut[]>;

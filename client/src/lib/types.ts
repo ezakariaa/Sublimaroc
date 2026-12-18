@@ -117,7 +117,9 @@ export interface Order {
   items: OrderItem[];
   customer: { name: string; phone: string; email?: string; city: string; address: string };
   note?: string;
-  paymentMethod: 'cod' | 'transfer';
+  paymentMethod: PaymentKind;
+  /** mode de paiement choisi (absent sur les anciennes commandes) */
+  payment?: { id: string; name: string; instructions?: string };
   subtotal: number;
   shipping: number;
   /** transporteur choisi par le client (absent sur les commandes d'avant les transporteurs) */
@@ -312,6 +314,22 @@ export interface CarrierZone {
   price: number;
   /** délai propre à la zone ; vide = délai par défaut du transporteur */
   delay: string;
+}
+
+export type PaymentKind = 'cod' | 'transfer' | 'other';
+
+/** Mode de paiement (collection `paymentMethods`) */
+export interface PaymentMethod {
+  id: string;
+  name: string;
+  description: string;
+  kind: PaymentKind;
+  icon: string;
+  instructions: string;
+  active: boolean;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 /** Transporteur (collection `carriers`) */

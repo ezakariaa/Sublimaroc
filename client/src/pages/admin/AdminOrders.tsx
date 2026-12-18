@@ -8,6 +8,7 @@ import {
   ORDER_STATUS,
   whatsappLink,
 } from "../../lib/format";
+import { paymentIcon, paymentName } from "../../lib/payment";
 import { MESSAGE_TITLES, sendByWhatsApp } from "../../lib/messages";
 import { InvoicePreview } from "../../components/InvoicePreview";
 import type { CustomerMessage, Order, OrderStatus } from "../../lib/types";
@@ -467,11 +468,12 @@ export default function AdminOrders() {
                                   </strong>
                                   <span className="ord-pay">
                                     <i
-                                      className={`bi ${o.paymentMethod === "cod" ? "bi-cash" : "bi-bank"}`}
+                                      className={`bi ${paymentIcon(o)}`}
                                     />{" "}
-                                    {o.paymentMethod === "cod"
-                                      ? "À la livraison"
-                                      : "Virement"}
+                                    {o.payment?.name ??
+                                      (o.paymentMethod === "cod"
+                                        ? "À la livraison"
+                                        : "Virement")}
                                   </span>
                                 </td>
                                 <td data-label="Statut">
@@ -845,11 +847,9 @@ function OrderModal({
               )}
               <span className="ord-pay">
                 <i
-                  className={`bi ${order.paymentMethod === "cod" ? "bi-cash" : "bi-bank"}`}
+                  className={`bi ${paymentIcon(order)}`}
                 />
-                {order.paymentMethod === "cod"
-                  ? "Paiement à la livraison"
-                  : "Virement bancaire"}
+                {paymentName(order)}
               </span>
             </div>
 

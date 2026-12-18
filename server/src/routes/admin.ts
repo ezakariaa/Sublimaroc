@@ -21,6 +21,7 @@ adminRouter.get('/stats', async (_req, res) => {
   const messages = await store.list<{ state: string }>('messages');
   const banners = await store.list<{ active: boolean }>('banners');
   const carriers = await store.list<{ active: boolean }>('carriers');
+  const paymentMethods = await store.list<{ active: boolean }>('paymentMethods');
   const stock = await computeStock();
   const valid = orders.filter((o) => o.status !== 'cancelled');
   const monthKey = new Date().toISOString().slice(0, 7);
@@ -42,6 +43,8 @@ adminRouter.get('/stats', async (_req, res) => {
     pendingOrders: byStatus.pending ?? 0,
     carriersCount: carriers.length,
     carriersActive: carriers.filter((c) => c.active).length,
+    paymentMethodsCount: paymentMethods.length,
+    paymentMethodsActive: paymentMethods.filter((m) => m.active).length,
     byStatus,
     productsCount: products.length,
     activeProducts: products.filter((p) => p.active).length,

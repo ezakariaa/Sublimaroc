@@ -5,6 +5,7 @@ import LinkButton from '../components/LinkButton';
 import { useLocation, useParams } from 'react-router-dom';
 import { useMeta } from '../context/MetaContext';
 import { formatPrice, whatsappLink } from '../lib/format';
+import { paymentName } from '../lib/payment';
 import type { Order } from '../lib/types';
 
 export default function OrderConfirmationPage() {
@@ -46,8 +47,16 @@ export default function OrderConfirmationPage() {
             <div className="small text-muted mt-2">
               Livraison à {order.customer.city}
               {order.carrier ? ` par ${order.carrier.name}${order.carrier.delay ? ` (${order.carrier.delay})` : ''}` : ''} ·{' '}
-              {order.paymentMethod === 'cod' ? 'Paiement à la livraison' : 'Virement bancaire'}
+              {paymentName(order)}
             </div>
+            {order.payment?.instructions && (
+              <div className="pay-after">
+                <strong>
+                  <i className="bi bi-info-circle me-1" /> {order.payment.name} : comment payer
+                </strong>
+                <p>{order.payment.instructions}</p>
+              </div>
+            )}
           </Card.Body>
         </Card>
       )}

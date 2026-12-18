@@ -176,6 +176,24 @@ export interface OrderItem {
   lineTotal: number;
 }
 
+export type PaymentKind = 'cod' | 'transfer' | 'other';
+
+/** Mode de paiement (collection `paymentMethods`) */
+export interface PaymentMethod {
+  id: string;
+  name: string;
+  description: string;
+  kind: PaymentKind;
+  /** classe Bootstrap Icons, ex. bi-cash */
+  icon: string;
+  /** indications données au client après la commande (RIB, numéro de compte…) */
+  instructions: string;
+  active: boolean;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Order {
   id: string;
   number: string;
@@ -183,7 +201,10 @@ export interface Order {
   items: OrderItem[];
   customer: { name: string; phone: string; email?: string; city: string; address: string };
   note?: string;
-  paymentMethod: 'cod' | 'transfer';
+  /** nature du paiement : à la livraison, virement / versement, ou autre (Cash Plus, Wafacash…) */
+  paymentMethod: PaymentKind;
+  /** mode de paiement choisi (absent sur les commandes d'avant les modes de paiement) */
+  payment?: { id: string; name: string; instructions?: string };
   subtotal: number;
   shipping: number;
   /** transporteur choisi par le client (absent sur les commandes d'avant les transporteurs) */

@@ -8,6 +8,7 @@ import { EspacePage } from '../../components/espace/EspaceUI';
 import { useAuth } from '../../context/AuthContext';
 import { useFetch } from '../../lib/hooks';
 import { formatDate, formatPrice, ORDER_STATUS } from '../../lib/format';
+import { paymentName } from '../../lib/payment';
 import type { Order } from '../../lib/types';
 
 export default function MyOrdersPage() {
@@ -62,7 +63,7 @@ export default function MyOrdersPage() {
                   ))}
                   <div className="d-flex justify-content-between small text-muted mt-2">
                     <span>
-                      Livraison à {o.customer.city}{o.carrier ? ` par ${o.carrier.name}` : ''} · {o.paymentMethod === 'cod' ? 'paiement à la livraison' : 'virement bancaire'}
+                      Livraison à {o.customer.city}{o.carrier ? ` par ${o.carrier.name}` : ''} · {paymentName(o).toLowerCase()}
                     </span>
                     <span>{o.shipping ? formatPrice(o.shipping) : 'Livraison offerte'}</span>
                   </div>

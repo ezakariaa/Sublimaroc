@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Alert, Button, Card, Col, Container, Form, Row, Spinner } from 'react-bootstrap';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
@@ -9,7 +9,8 @@ import { MOROCCAN_CITIES } from '../lib/cities';
 import { formatPrice } from '../lib/format';
 import { useFetch } from '../lib/hooks';
 import { normalizeCity, shippingQuote } from '../lib/shipping';
-import type { Carrier, Order } from '../lib/types';
+import type { Carrier, Order, PaymentMethod } from '../lib/types';
+import { DEFAULT_PAYMENT_METHODS } from '../lib/payment';
 
 export default function CheckoutPage() {
   const cart = useCart();
@@ -22,12 +23,18 @@ export default function CheckoutPage() {
     city: profile?.city ?? '',
     address: profile?.address ?? '',
     note: '',
-    paymentMethod: 'cod' as 'cod' | 'transfer',
+    paymentMethod: '',
   });
   const [sending, setSending] = useState(false);
+  // commande envoyée : le panier vidé ne doit pas renvoyer vers /panier avant la confirmation
+  const placed = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
   // Transporteurs : le client choisit parmi ceux qui desservent sa ville
+  // Modes de paiement de l'admin ; sans mode configuré : à la livraison ou virement
+  const payments = useFetch<PaymentMethod[]>('/payment-methods');
+  const paymentOptions = payments.data?.length ? payments.data : DEFAULT_PAYMENT_METHODS;
+  const paymentId = paymentOptions.some((m) => m.id === form.paymentMethod) ? form.paymentMethod : paymentOptions[0].id;
   const carriers = useFetch<Carrier[]>('/carriers');
   const activeCarriers = carriers.data ?? [];
   const hasCarriers = activeCarriers.length > 0;
@@ -64,9 +71,9 @@ export default function CheckoutPage() {
   const chosen = shipOptions.find((o) => o.carrier.id === carrierId);
   const shipping = hasCarriers ? (chosen ? chosen.quote.price : null) : cart.shipping;
   const total = cart.subtotal + (shipping ?? 0);
-  const blocked = carriers.loading || (hasCarriers && !chosen);
+  const blocked = carriers.loading || payments.loading || (hasCarriers && !chosen);
 
-  if (cart.items.length === 0) return <Navigate to="/panier" replace />;
+  if (cart.items.length === 0 && !placed.current) return <Navigate to="/panier" replace />;
 
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
 
@@ -85,11 +92,12 @@ export default function CheckoutPage() {
         })),
         customer: { name: form.name, phone: form.phone, email: form.email, city: form.city, address: form.address },
         note: form.note || undefined,
-        paymentMethod: form.paymentMethod,
+        paymentMethod: paymentId,
         carrierId: hasCarriers ? carrierId : undefined,
       });
-      cart.clear();
+      placed.current = true;
       navigate(`/commande/confirmation/${order.number}`, { state: { order } });
+      cart.clear();
     } catch (err) {
       setError((err as Error).message);
       setSending(false);
@@ -223,33 +231,27 @@ export default function CheckoutPage() {
                     <i className="bi bi-wallet2 me-2 text-primary" />
                     Paiement
                   </h5>
-                  <Form.Check
-                    type="radio"
-                    id="pay-cod"
-                    name="pay"
-                    className="mb-2"
-                    checked={form.paymentMethod === 'cod'}
-                    onChange={() => setForm({ ...form, paymentMethod: 'cod' })}
-                    label={
-                      <>
-                        <strong>Paiement à la livraison</strong>
-                        <div className="small text-muted">Payez en espèces à la réception de votre colis.</div>
-                      </>
-                    }
-                  />
-                  <Form.Check
-                    type="radio"
-                    id="pay-transfer"
-                    name="pay"
-                    checked={form.paymentMethod === 'transfer'}
-                    onChange={() => setForm({ ...form, paymentMethod: 'transfer' })}
-                    label={
-                      <>
-                        <strong>Virement bancaire</strong>
-                        <div className="small text-muted">Le RIB vous est communiqué lors de la confirmation.</div>
-                      </>
-                    }
-                  />
+                  <div className="pay-options" role="radiogroup" aria-label="Mode de paiement">
+                    {paymentOptions.map((m) => (
+                      <label key={m.id} className={`pay-option${paymentId === m.id ? ' is-checked' : ''}`}>
+                        <input
+                          type="radio"
+                          name="pay"
+                          value={m.id}
+                          checked={paymentId === m.id}
+                          onChange={() => setForm({ ...form, paymentMethod: m.id })}
+                        />
+                        <span className="pay-option-radio" />
+                        <span className="pay-option-icon">
+                          <i className={`bi ${m.icon}`} />
+                        </span>
+                        <span>
+                          <strong>{m.name}</strong>
+                          {m.description && <small>{m.description}</small>}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
                 </Card.Body>
               </Card>
             </Col>

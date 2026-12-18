@@ -1,6 +1,7 @@
 import { PdfDoc, textWidth, type RGB } from './pdf';
 import { ORDER_STATUS } from './format';
 import type { Order } from './types';
+import { paymentName } from './payment';
 
 /**
  * Coordonnées de l'entreprise imprimées sur les factures.
@@ -81,7 +82,15 @@ export function buildInvoicePdf(order: Order, shopPhone: string): Blob {
   doc.text(right, y + 35, `Date : ${date(order.createdAt)}`, { size: 9, color: C.muted, align: 'right' });
 
   // Pastille de paiement
-  const payLabel = cancelled ? 'Commande annulée' : paid ? 'Payée' : order.paymentMethod === 'cod' ? 'À payer à la livraison' : 'En attente de virement';
+  const payLabel = cancelled
+    ? 'Commande annulée'
+    : paid
+      ? 'Payée'
+      : order.paymentMethod === 'cod'
+        ? 'À payer à la livraison'
+        : order.paymentMethod === 'transfer'
+          ? 'En attente de virement'
+          : 'En attente de paiement';
   const pw = textWidth(payLabel, 8.5, true) + 20;
   doc.rect(right - pw, y + 43, pw, 17, {
     fill: paid ? C.greenSoft : cancelled ? C.soft : C.magentaSoft,
@@ -111,7 +120,7 @@ export function buildInvoicePdf(order: Order, shopPhone: string): Blob {
   const bx = M + boxW + 28;
   doc.text(bx, y + 20, 'LIVRAISON & PAIEMENT', { size: 7.5, bold: true, color: C.magenta });
   const rows: [string, string][] = [
-    ['Mode de paiement', order.paymentMethod === 'cod' ? 'À la livraison' : 'Virement bancaire'],
+    ['Mode de paiement', order.payment?.name ?? (order.paymentMethod === 'cod' ? 'À la livraison' : 'Virement bancaire')],
     ['Livraison', order.customer.city],
     ...(order.carrier
       ? ([['Transporteur', `${order.carrier.name}${order.carrier.delay ? ` (${order.carrier.delay})` : ''}`]] as [string, string][])
@@ -168,8 +177,36 @@ export function buildInvoicePdf(order: Order, shopPhone: string): Blob {
     doc.line(M, y, right, y, C.line);
   });
 
+  /* ---------- Conditions (à gauche des totaux) ---------- */
+  const noteW = W * 0.45;
+  const note = cancelled
+    ? 'Cette commande a été annulée : aucun montant n’est dû.'
+    : paid
+      ? 'Montant réglé. Merci pour votre confiance !'
+      : order.paymentMethod === 'cod'
+        ? 'Paiement en espèces au livreur, à la réception de votre colis.'
+        : `${paymentName(order)} : merci d’indiquer le numéro de facture dans le libellé du paiement.`;
+  const cond: { text: string; size: number; color: RGB; bold?: boolean }[] = doc
+    .wrap(note, noteW, 9)
+    .map((text) => ({ text, size: 9, color: C.muted }));
+  // Instructions du mode de paiement (RIB, compte…) tant que la commande n'est pas réglée
+  if (!cancelled && !paid && order.payment?.instructions) {
+    const instr = order.payment.instructions
+      .split(/\r?\n/)
+      .flatMap((line) => (line.trim() ? doc.wrap(line.trim(), noteW, 8.5) : []))
+      .slice(0, 10);
+    instr.forEach((text) => cond.push({ text, size: 8.5, color: C.ink, bold: /^(rib|iban|banque|titulaire|compte)\b/i.test(text) }));
+  }
+  if (order.note) {
+    doc
+      .wrap(`Note : ${order.note}`, noteW, 8.5)
+      .slice(0, 3)
+      .forEach((text) => cond.push({ text, size: 8.5, color: C.faint }));
+  }
+  const condH = 15 + cond.length * 12;
+
   /* ---------- Totaux ---------- */
-  if (y + 150 > doc.height - 70) {
+  if (y + Math.max(150, 40 + condH) > doc.height - 70) {
     doc.addPage();
     y = 50;
   }
@@ -188,21 +225,10 @@ export function buildInvoicePdf(order: Order, shopPhone: string): Blob {
   doc.text(tx, y + 15, paid ? 'TOTAL PAYÉ' : 'TOTAL À PAYER', { size: 10, bold: true, color: C.white });
   doc.text(right - 12, y + 16, dh(order.total), { size: 14, bold: true, color: C.white, align: 'right' });
 
-  // Note de paiement, à gauche des totaux
+  // Conditions de paiement, à gauche des totaux
   const noteY = y - 30;
-  const note = cancelled
-    ? 'Cette commande a été annulée : aucun montant n’est dû.'
-    : paid
-      ? 'Montant réglé. Merci pour votre confiance !'
-      : order.paymentMethod === 'cod'
-        ? 'Paiement en espèces au livreur, à la réception de votre colis.'
-        : 'Merci d’indiquer le numéro de facture dans le libellé du virement.';
   doc.text(M, noteY, 'CONDITIONS', { size: 7.5, bold: true, color: C.magenta });
-  doc.wrap(note, W * 0.45, 9).forEach((l, i) => doc.text(M, noteY + 15 + i * 12, l, { size: 9, color: C.muted }));
-  if (order.note) {
-    const lines = doc.wrap(`Note : ${order.note}`, W * 0.45, 8.5).slice(0, 3);
-    lines.forEach((l, i) => doc.text(M, noteY + 48 + i * 11, l, { size: 8.5, color: C.faint }));
-  }
+  cond.forEach((l, i) => doc.text(M, noteY + 15 + i * 12, l.text, { size: l.size, color: l.color, bold: l.bold }));
 
   /* ---------- Pied de page (toutes les pages) ---------- */
   const legal = [
