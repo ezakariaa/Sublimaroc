@@ -1,36 +1,71 @@
-import { useMemo, useState } from 'react';
-import { Alert, Spinner } from 'react-bootstrap';
-import { api } from '../../lib/api';
-import { formatPrice } from '../../lib/format';
-import { useFetch } from '../../lib/hooks';
-import { shippingQuote } from '../../lib/shipping';
-import type { Carrier } from '../../lib/types';
-import CarrierFormModal from './CarrierFormModal';
+import { useMemo, useState } from "react";
+import { Alert, Spinner } from "react-bootstrap";
+import { api } from "../../lib/api";
+import { formatPrice } from "../../lib/format";
+import { useFetch } from "../../lib/hooks";
+import { shippingQuote } from "../../lib/shipping";
+import type { Carrier } from "../../lib/types";
+import CarrierFormModal from "./CarrierFormModal";
 
-const priceLabel = (p: number) => (p === 0 ? 'Gratuit' : formatPrice(p));
-const cityCount = (c: Carrier) => c.zones.reduce((n, z) => n + z.cities.length, 0);
+const FOLD_KEY = "sm-carriers-folded";
+
+const priceLabel = (p: number) => (p === 0 ? "Gratuit" : formatPrice(p));
+const cityCount = (c: Carrier) =>
+  c.zones.reduce((n, z) => n + z.cities.length, 0);
 
 /** Transporteurs & livraison : prix par zone de villes (collection `carriers`) */
 export default function AdminCarriers() {
-  const { data, loading, error: loadError, reload } = useFetch<Carrier[]>('/carriers?all=1');
+  const {
+    data,
+    loading,
+    error: loadError,
+    reload,
+  } = useFetch<Carrier[]>("/carriers?all=1");
   // undefined : fenêtre fermée ; null : nouveau transporteur
   const [editing, setEditing] = useState<Carrier | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [testCity, setTestCity] = useState('');
+  const [testCity, setTestCity] = useState("");
+  // Transporteurs réduits (seulement l'en-tête et les chiffres), mémorisés dans le navigateur
+  const [folded, setFolded] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(FOLD_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  });
+  const toggleFold = (id: string) =>
+    setFolded((prev) => {
+      const next = prev.includes(id)
+        ? prev.filter((x) => x !== id)
+        : [...prev, id];
+      localStorage.setItem(FOLD_KEY, JSON.stringify(next));
+      return next;
+    });
 
   const all = data ?? [];
   const active = all.filter((c) => c.active);
-  const nextOrder = all.length ? Math.max(...all.map((c) => c.order ?? 0)) + 1 : 0;
+  const nextOrder = all.length
+    ? Math.max(...all.map((c) => c.order ?? 0)) + 1
+    : 0;
   const allCities = useMemo(
-    () => [...new Set(all.flatMap((c) => c.zones.flatMap((z) => z.cities)))].sort((a, b) => a.localeCompare(b, 'fr')),
+    () =>
+      [...new Set(all.flatMap((c) => c.zones.flatMap((z) => z.cities)))].sort(
+        (a, b) => a.localeCompare(b, "fr"),
+      ),
     [all],
   );
-  const cheapest = active.length ? Math.min(...active.flatMap((c) => c.zones.map((z) => z.price))) : null;
+  const cheapest = active.length
+    ? Math.min(...active.flatMap((c) => c.zones.map((z) => z.price)))
+    : null;
 
-  const run = async (id: string, action: () => Promise<unknown>, message?: string) => {
+  const run = async (
+    id: string,
+    action: () => Promise<unknown>,
+    message?: string,
+  ) => {
     setBusyId(id);
     setError(null);
     try {
@@ -45,11 +80,26 @@ export default function AdminCarriers() {
   };
 
   const toggle = (c: Carrier) =>
-    run(c.id, () => api.patch(`/carriers/${c.id}`, { active: !c.active }), c.active ? `« ${c.name} » n’est plus proposé aux clients.` : `« ${c.name} » est proposé aux clients.`);
+    run(
+      c.id,
+      () => api.patch(`/carriers/${c.id}`, { active: !c.active }),
+      c.active
+        ? `« ${c.name} » n’est plus proposé aux clients.`
+        : `« ${c.name} » est proposé aux clients.`,
+    );
 
   const remove = (c: Carrier) => {
-    if (!window.confirm(`Supprimer définitivement le transporteur « ${c.name} » ?`)) return;
-    run(c.id, () => api.del(`/carriers/${c.id}`), `Transporteur « ${c.name} » supprimé.`);
+    if (
+      !window.confirm(
+        `Supprimer définitivement le transporteur « ${c.name} » ?`,
+      )
+    )
+      return;
+    run(
+      c.id,
+      () => api.del(`/carriers/${c.id}`),
+      `Transporteur « ${c.name} » supprimé.`,
+    );
   };
 
   return (
@@ -60,10 +110,18 @@ export default function AdminCarriers() {
             <i className="bi bi-truck" /> Livraison
           </span>
           <h1>Transporteurs &amp; livraison</h1>
-          <p>Vos transporteurs et leurs prix par zone de villes. Le client choisit son transporteur à la commande ; le prix est recalculé par le serveur.</p>
+          <p>
+            Vos transporteurs et leurs prix par zone de villes. Le client
+            choisit son transporteur à la commande ; le prix est recalculé par
+            le serveur.
+          </p>
         </div>
         <div className="opt-head-actions">
-          <button type="button" className="espace-btn espace-btn-primary" onClick={() => setEditing(null)}>
+          <button
+            type="button"
+            className="espace-btn espace-btn-primary"
+            onClick={() => setEditing(null)}
+          >
             <i className="bi bi-plus-lg" />
             Nouveau transporteur
           </button>
@@ -72,24 +130,46 @@ export default function AdminCarriers() {
 
       <div className="opt-summary">
         {[
-          { tone: 'blue', icon: 'bi-truck', value: all.length, label: 'Transporteurs' },
-          { tone: 'green', icon: 'bi-check2-circle', value: active.length, label: 'Proposés aux clients' },
-          { tone: 'amber', icon: 'bi-geo-alt', value: allCities.length, label: 'Villes desservies' },
-          { tone: 'magenta', icon: 'bi-cash-coin', value: cheapest === null ? '—' : priceLabel(cheapest), label: 'Prix le plus bas' },
+          {
+            tone: "blue",
+            icon: "bi-truck",
+            value: all.length,
+            label: "Transporteurs",
+          },
+          {
+            tone: "green",
+            icon: "bi-check2-circle",
+            value: active.length,
+            label: "Proposés aux clients",
+          },
+          {
+            tone: "amber",
+            icon: "bi-geo-alt",
+            value: allCities.length,
+            label: "Villes desservies",
+          },
+          {
+            tone: "magenta",
+            icon: "bi-cash-coin",
+            value: cheapest === null ? "—" : priceLabel(cheapest),
+            label: "Prix le plus bas",
+          },
         ].map((t) => (
           <div key={t.label} className={`opt-tile tone-${t.tone}`}>
             <span className="opt-tile-icon">
               <i className={`bi ${t.icon}`} />
             </span>
             <div>
-              <div className="opt-tile-value">{loading ? '…' : t.value}</div>
+              <div className="opt-tile-value">{loading ? "…" : t.value}</div>
               <div className="opt-tile-label">{t.label}</div>
             </div>
           </div>
         ))}
       </div>
 
-      {(error || loadError) && <Alert variant="danger">{error ?? loadError}</Alert>}
+      {(error || loadError) && (
+        <Alert variant="danger">{error ?? loadError}</Alert>
+      )}
       {notice && (
         <Alert variant="success" dismissible onClose={() => setNotice(null)}>
           <i className="bi bi-check-circle me-2" />
@@ -101,8 +181,8 @@ export default function AdminCarriers() {
         <div className="bn-info">
           <i className="bi bi-info-circle" />
           {active.length === 0
-            ? 'Aucun transporteur actif : le site applique le forfait d’origine (frais fixes, gratuits au-delà du seuil).'
-            : 'À la commande, le client choisit sa ville puis un transporteur qui la dessert. Une ville non desservie ne peut pas être livrée.'}
+            ? "Aucun transporteur actif : le site applique le forfait d’origine (frais fixes, gratuits au-delà du seuil)."
+            : "À la commande, le client choisit sa ville puis un transporteur qui la dessert. Une ville non desservie ne peut pas être livrée."}
         </div>
       )}
 
@@ -129,12 +209,16 @@ export default function AdminCarriers() {
               {all.map((c) => {
                 const q = shippingQuote(c, testCity, 0);
                 return (
-                  <li key={c.id} className={q ? '' : 'is-none'}>
+                  <li key={c.id} className={q ? "" : "is-none"}>
                     <span>
                       <i className="bi bi-truck" /> {c.name}
                       {!c.active && <small> (désactivé)</small>}
                     </span>
-                    <strong>{q ? `${priceLabel(q.price)}${q.delay ? ` · ${q.delay}` : ''}` : 'Non desservie'}</strong>
+                    <strong>
+                      {q
+                        ? `${priceLabel(q.price)}${q.delay ? ` · ${q.delay}` : ""}`
+                        : "Non desservie"}
+                    </strong>
                   </li>
                 );
               })}
@@ -156,8 +240,15 @@ export default function AdminCarriers() {
               <i className="bi bi-truck" />
             </span>
             <h2>Aucun transporteur pour l’instant</h2>
-            <p>Ajoutez vos transporteurs (Amana, CTM, livreur local…) avec leurs prix par zone de villes.</p>
-            <button type="button" className="espace-btn espace-btn-primary" onClick={() => setEditing(null)}>
+            <p>
+              Ajoutez vos transporteurs (Amana, CTM, livreur local…) avec leurs
+              prix par zone de villes.
+            </p>
+            <button
+              type="button"
+              className="espace-btn espace-btn-primary"
+              onClick={() => setEditing(null)}
+            >
               <i className="bi bi-plus-lg" /> Nouveau transporteur
             </button>
           </div>
@@ -166,11 +257,15 @@ export default function AdminCarriers() {
         <div className="car-list">
           {all.map((c) => {
             const open = expanded === c.id;
+            const isFolded = folded.includes(c.id);
             const prices = c.zones.map((z) => z.price);
             const min = Math.min(...prices);
             const max = Math.max(...prices);
             return (
-              <article key={c.id} className={`car-card${c.active ? '' : ' is-off'}`}>
+              <article
+                key={c.id}
+                className={`car-card${c.active ? "" : " is-off"}${isFolded ? " is-folded" : ""}`}
+              >
                 <header className="car-card-head">
                   <span className="car-card-icon">
                     <i className="bi bi-truck" />
@@ -178,26 +273,57 @@ export default function AdminCarriers() {
                   <div className="car-card-title">
                     <h3>
                       {c.name}
-                      <span className={`car-status${c.active ? ' is-on' : ''}`}>{c.active ? 'Proposé' : 'Désactivé'}</span>
+                      <span className={`car-status${c.active ? " is-on" : ""}`}>
+                        {c.active ? "Proposé" : "Désactivé"}
+                      </span>
                     </h3>
                     {c.description && <p>{c.description}</p>}
                   </div>
                   <div className="car-card-actions">
                     <button
                       type="button"
-                      className={`car-switch${c.active ? ' is-on' : ''}`}
+                      className={`car-switch${c.active ? " is-on" : ""}`}
                       role="switch"
                       aria-checked={c.active}
-                      title={c.active ? 'Ne plus proposer' : 'Proposer aux clients'}
+                      title={
+                        c.active ? "Ne plus proposer" : "Proposer aux clients"
+                      }
                       disabled={busyId === c.id}
                       onClick={() => toggle(c)}
                     >
                       <span />
                     </button>
-                    <button type="button" className="opt-action" title="Modifier" aria-label={`Modifier ${c.name}`} onClick={() => setEditing(c)}>
+                    <button
+                      type="button"
+                      className="opt-action car-fold-btn"
+                      title={isFolded ? "Afficher les zones" : "Réduire"}
+                      aria-label={
+                        isFolded
+                          ? `Afficher les zones de ${c.name}`
+                          : `Réduire ${c.name}`
+                      }
+                      aria-expanded={!isFolded}
+                      onClick={() => toggleFold(c.id)}
+                    >
+                      <i className="bi bi-chevron-up" />
+                    </button>
+                    <button
+                      type="button"
+                      className="opt-action"
+                      title="Modifier"
+                      aria-label={`Modifier ${c.name}`}
+                      onClick={() => setEditing(c)}
+                    >
                       <i className="bi bi-pencil" />
                     </button>
-                    <button type="button" className="opt-action is-danger" title="Supprimer" aria-label={`Supprimer ${c.name}`} disabled={busyId === c.id} onClick={() => remove(c)}>
+                    <button
+                      type="button"
+                      className="opt-action is-danger"
+                      title="Supprimer"
+                      aria-label={`Supprimer ${c.name}`}
+                      disabled={busyId === c.id}
+                      onClick={() => remove(c)}
+                    >
                       <i className="bi bi-trash3" />
                     </button>
                   </div>
@@ -206,7 +332,11 @@ export default function AdminCarriers() {
                 <dl className="car-facts">
                   <div>
                     <dt>Tarifs</dt>
-                    <dd>{min === max ? priceLabel(min) : `${formatPrice(min)} – ${formatPrice(max)}`}</dd>
+                    <dd>
+                      {min === max
+                        ? priceLabel(min)
+                        : `${formatPrice(min)} – ${formatPrice(max)}`}
+                    </dd>
                   </div>
                   <div>
                     <dt>Zones</dt>
@@ -218,44 +348,61 @@ export default function AdminCarriers() {
                   </div>
                   <div>
                     <dt>Délai</dt>
-                    <dd>{c.delay || '—'}</dd>
+                    <dd>{c.delay || "—"}</dd>
                   </div>
                   <div>
                     <dt>Gratuite dès</dt>
-                    <dd>{c.freeFrom !== null ? formatPrice(c.freeFrom) : '—'}</dd>
+                    <dd>
+                      {c.freeFrom !== null ? formatPrice(c.freeFrom) : "—"}
+                    </dd>
                   </div>
                 </dl>
 
-                <ul className="car-zones">
-                  {[...c.zones]
-                    .sort((a, b) => a.price - b.price)
-                    .map((z) => {
-                      const shown = open ? z.cities : z.cities.slice(0, 10);
-                      const more = z.cities.length - shown.length;
-                      return (
-                        <li key={z.id} className="car-zone">
-                          <div className="car-zone-head">
-                            <span className="car-zone-price">{priceLabel(z.price)}</span>
-                            <span className="car-zone-meta">
-                              <i className="bi bi-clock" /> {z.delay || c.delay || 'délai non précisé'} · {z.cities.length} ville{z.cities.length > 1 ? 's' : ''}
-                            </span>
-                          </div>
-                          <div className="car-chips">
-                            {shown.map((city) => (
-                              <span key={city}>{city}</span>
-                            ))}
-                            {more > 0 && (
-                              <button type="button" className="is-more" onClick={() => setExpanded(c.id)}>
-                                +{more}
-                              </button>
-                            )}
-                          </div>
-                        </li>
-                      );
-                    })}
-                </ul>
-                {open && (
-                  <button type="button" className="car-collapse" onClick={() => setExpanded(null)}>
+                {!isFolded && (
+                  <ul className="car-zones">
+                    {[...c.zones]
+                      .sort((a, b) => a.price - b.price)
+                      .map((z) => {
+                        const shown = open ? z.cities : z.cities.slice(0, 10);
+                        const more = z.cities.length - shown.length;
+                        return (
+                          <li key={z.id} className="car-zone">
+                            <div className="car-zone-head">
+                              <span className="car-zone-price">
+                                {priceLabel(z.price)}
+                              </span>
+                              <span className="car-zone-meta">
+                                <i className="bi bi-clock" />{" "}
+                                {z.delay || c.delay || "délai non précisé"} ·{" "}
+                                {z.cities.length} ville
+                                {z.cities.length > 1 ? "s" : ""}
+                              </span>
+                            </div>
+                            <div className="car-chips">
+                              {shown.map((city) => (
+                                <span key={city}>{city}</span>
+                              ))}
+                              {more > 0 && (
+                                <button
+                                  type="button"
+                                  className="is-more"
+                                  onClick={() => setExpanded(c.id)}
+                                >
+                                  +{more}
+                                </button>
+                              )}
+                            </div>
+                          </li>
+                        );
+                      })}
+                  </ul>
+                )}
+                {open && !isFolded && (
+                  <button
+                    type="button"
+                    className="car-collapse"
+                    onClick={() => setExpanded(null)}
+                  >
                     <i className="bi bi-chevron-up" /> Réduire
                   </button>
                 )}

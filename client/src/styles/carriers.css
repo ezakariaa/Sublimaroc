@@ -599,3 +599,15 @@
   font-weight: 600;
   color: var(--sm-text);
 }
+
+/* Réduire / afficher un transporteur */
+.car-fold-btn i {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+.car-card.is-folded .car-fold-btn i {
+  transform: rotate(180deg);
+}
+.car-card.is-folded .car-facts {
+  margin-bottom: 0;
+}
