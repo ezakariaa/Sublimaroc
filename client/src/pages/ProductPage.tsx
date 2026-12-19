@@ -1,3 +1,5 @@
+import { usePageMeta } from '../lib/pageMeta';
+import { trackView } from '../lib/track';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Col, Container, Row, Spinner, Toast, ToastContainer } from 'react-bootstrap';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -67,9 +69,10 @@ function ProductDetail({ product }: { product: Product }) {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [toast, setToast] = useState(false);
 
+  usePageMeta(product.name, product.shortDescription || product.description);
   useEffect(() => {
-    document.title = `${product.name} — SubliMaroc`;
-  }, [product.name]);
+    trackView(location.pathname, product.id);
+  }, [product.id]);
 
   const price = useMemo(() => unitPrice(product, qty, selected), [product, qty, selected]);
   const total = round2(price * qty);

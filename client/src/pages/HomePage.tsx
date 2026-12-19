@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/pageMeta';
 import { useMemo } from 'react';
 import { Col, Container, Row } from 'react-bootstrap';
 import LinkButton from '../components/LinkButton';
@@ -21,6 +22,7 @@ const SERVICES = [
 ];
 
 export default function HomePage() {
+  usePageMeta('', undefined);
   const meta = useMeta();
   const categories = useCategories();
   const allProducts = useFetch<Product[]>('/products');

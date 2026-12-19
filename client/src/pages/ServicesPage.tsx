@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/pageMeta';
 import { useEffect, useMemo, useState } from 'react';
 import HeroShowcase from '../components/HeroShowcase';
 import { Accordion, Container } from 'react-bootstrap';
@@ -73,6 +74,7 @@ function quoteLink(c: Category) {
 }
 
 export default function ServicesPage() {
+  usePageMeta('Nos services d’impression', 'Sublimation, textile, impression 3D, papeterie et grand format : tous vos projets d’impression personnalisée au Maroc, dès 1 pièce. Devis sous 24 h.');
   const meta = useMeta();
   const allCategories = useCategories();
   const subcategories = useSubcategories();

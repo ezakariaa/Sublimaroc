@@ -1,3 +1,4 @@
+import { trackCart } from '../lib/track';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Product, QuantityTier } from '../lib/types';
 import { optionsDelta, round2, tierBasePrice } from '../lib/pricing';
@@ -73,6 +74,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       total: round2(subtotal + shipping),
       unitPriceOf,
       add: ({ product, qty, options, customText, customImageUrl }) => {
+        trackCart(product.id);
         const key = [product.id, JSON.stringify(options), customText ?? '', customImageUrl ?? ''].join('|');
         setItems((prev) => {
           const existing = prev.find((i) => i.key === key);

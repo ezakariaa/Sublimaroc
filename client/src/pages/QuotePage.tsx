@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/pageMeta';
 import { Card, Col, Container, Row } from 'react-bootstrap';
 import { useSearchParams } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
@@ -7,6 +8,7 @@ import { SERVICE_LABELS, serviceForCategory } from '../lib/format';
 import { useCategories } from '../lib/hooks';
 
 export default function QuotePage() {
+  usePageMeta('Demande de devis', 'Demandez un devis gratuit pour vos impressions personnalisées : entreprises, événements, écoles. Réponse sous 24 h.');
   const [params] = useSearchParams();
   const categories = useCategories();
   // ?categorie=carterie : demande venue du bouton devis d'une catégorie du menu Services

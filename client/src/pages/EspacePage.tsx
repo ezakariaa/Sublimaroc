@@ -134,6 +134,12 @@ export default function EspacePage() {
         to: '/admin/statistiques',
       },
       {
+        icon: 'bi-megaphone',
+        title: 'SEO & marketing',
+        text: 'Référencement Google, optimisation des fiches produits, fréquentation et campagnes.',
+        to: '/admin/marketing',
+      },
+      {
         icon: 'bi-cart-check',
         title: 'Achats & fournisseurs',
         text: 'Produits et consommables achetés : prix d’achat, quantités, fournisseurs.',

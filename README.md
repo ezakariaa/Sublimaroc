@@ -148,3 +148,8 @@ firestore.rules        règles Firestore (accès direct refusé)
 - **Sans configuration** : le message est enregistré « à envoyer » ; un clic dans l'admin ouvre WhatsApp avec le texte déjà rempli.
 - **Envoi automatique** : renseignez dans `server/.env` les identifiants d'un compte **WhatsApp Business Platform (Cloud API)** de Meta : `WHATSAPP_TOKEN` (jeton d'accès permanent d'un utilisateur système) et `WHATSAPP_PHONE_ID` (identifiant du numéro d'envoi). `SITE_URL` sert au lien de suivi.
 - Règle de Meta : un message libre n'est accepté que dans les 24 h qui suivent le dernier message du client. Au-delà, Meta exige un *modèle approuvé* ; le message passe alors en « Échec » avec l'erreur de Meta et reste envoyable en un clic.
+
+### Mesure d'audience et SEO
+- Collection `analyticsDays` : un document par jour (`AAAA-MM-JJ`, fuseau du Maroc) avec des compteurs — visites, visiteurs, pages vues, ajouts au panier, pays, villes, sources, campagnes (`utm_campaign`), appareils, vues et paniers par produit. Aucune IP ni donnée personnelle ; robots et administrateurs exclus. Écrit par `POST /api/track`, lu par `GET /api/admin/marketing/analytics`.
+- `GET /api/admin/marketing/seo` : score SEO de chaque fiche produit.
+- `client/scripts/gen-sitemap.mjs` génère `sitemap.xml` et `robots.txt` à chaque compilation du site, à partir du catalogue en ligne.

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Alert, Container, Spinner } from 'react-bootstrap';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Header from './Header';
 import Footer from './Footer';
 import { useMeta } from '../context/MetaContext';
 import { api } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
+import { NO_TRACK_KEY, trackView } from '../lib/track';
 
 /**
  * L'API hébergée gratuitement s'endort après une période sans visite : le premier appel
@@ -26,7 +28,22 @@ function useServerWaking() {
   return waking;
 }
 
+/** Une visite par changement de page ; les fiches produits se comptent elles-mêmes (avec l'id du produit) */
+function usePageTracking() {
+  const { pathname } = useLocation();
+  const { user } = useAuth();
+  useEffect(() => {
+    // les administrateurs ne faussent pas les statistiques
+    if (user?.admin) localStorage.setItem(NO_TRACK_KEY, '1');
+  }, [user?.admin]);
+  useEffect(() => {
+    if (pathname.startsWith('/produit/') || /^\/(admin|espace|connexion)/.test(pathname)) return;
+    trackView(pathname);
+  }, [pathname]);
+}
+
 export default function Layout() {
+  usePageTracking();
   const meta = useMeta();
   const waking = useServerWaking();
   return (

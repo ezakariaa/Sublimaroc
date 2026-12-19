@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, Spinner } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import ProductImage from '../../components/ProductImage';
 import { api } from '../../lib/api';
 import { formatPrice } from '../../lib/format';
@@ -46,6 +46,15 @@ export default function AdminProducts({ kind }: { kind: ProductKind }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [previewing, setPreviewing] = useState<Product | null>(null);
+  // lien direct depuis la page SEO : /admin/produits/…?modifier=<id>
+  const [params, setParams] = useSearchParams();
+  const editId = params.get('modifier');
+  useEffect(() => {
+    if (!editId || !data) return;
+    const p = data.find((x) => x.id === editId);
+    if (p) setEditing(p);
+    setParams({}, { replace: true });
+  }, [editId, data, setParams]);
 
   const { data: subcategories } = useFetch<Subcategory[]>('/subcategories?all=1');
   const subName = (id?: string) => (id ? subcategories?.find((s) => s.id === id)?.name : undefined);

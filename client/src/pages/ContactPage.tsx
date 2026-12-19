@@ -1,9 +1,11 @@
+import { usePageMeta } from '../lib/pageMeta';
 import { Card, Col, Container, Row } from 'react-bootstrap';
 import PageHeader from '../components/PageHeader';
 import QuoteForm from '../components/QuoteForm';
 import { useMeta } from '../context/MetaContext';
 
 export default function ContactPage() {
+  usePageMeta('Contact', 'Contactez SubliMaroc par WhatsApp, téléphone ou e-mail pour vos projets d’impression personnalisée.');
   const meta = useMeta();
   return (
     <>

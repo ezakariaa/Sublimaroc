@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/pageMeta';
 import { useEffect, useState } from 'react';
 import { Alert, Col, Container, Form, ListGroup, Row } from 'react-bootstrap';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -12,6 +13,10 @@ export default function ShopPage() {
   const [params, setParams] = useSearchParams();
   const categories = useCategories();
   const category = categories.find((c) => c.slug === categorySlug);
+  usePageMeta(
+    category ? category.name : 'Boutique',
+    category?.description || 'Produits personnalisés à commander en ligne : mugs, t-shirts, coussins, cadeaux et goodies imprimés au Maroc. Livraison partout au Maroc.',
+  );
   const subcategories = useSubcategories().filter((s) => s.categoryId === category?.id);
 
   const q = params.get('q') ?? '';

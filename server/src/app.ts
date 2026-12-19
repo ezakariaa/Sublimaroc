@@ -26,6 +26,7 @@ import { messagesRouter } from './routes/messages.js';
 import { bannersRouter } from './routes/banners.js';
 import { carriersRouter } from './routes/carriers.js';
 import { paymentMethodsRouter } from './routes/paymentMethods.js';
+import { marketingRouter, trackRouter } from './routes/marketing.js';
 import { setRole, upsertUser } from './lib/users.js';
 import { seedDatabase } from './scripts/seedData.js';
 
@@ -61,6 +62,8 @@ app.use('/api/messages', messagesRouter);
 app.use('/api/banners', bannersRouter);
 app.use('/api/carriers', carriersRouter);
 app.use('/api/payment-methods', paymentMethodsRouter);
+app.use('/api/track', trackRouter);
+app.use('/api/admin/marketing', marketingRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Route inconnue' }));
 

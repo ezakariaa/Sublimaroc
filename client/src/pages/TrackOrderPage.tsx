@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/pageMeta';
 import { useState, type FormEvent } from 'react';
 import { Alert, Button, Card, Col, Container, Form, Row, Spinner } from 'react-bootstrap';
 import { useSearchParams } from 'react-router-dom';
@@ -8,6 +9,7 @@ import { formatDate, formatPrice } from '../lib/format';
 import type { Order } from '../lib/types';
 
 export default function TrackOrderPage() {
+  usePageMeta('Suivi de commande', 'Suivez votre commande SubliMaroc avec son numéro.');
   const [params] = useSearchParams();
   const [number, setNumber] = useState(params.get('number') ?? '');
   const [phone, setPhone] = useState('');

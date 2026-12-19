@@ -1,3 +1,4 @@
+import { usePageMeta } from '../lib/pageMeta';
 import { useMemo, useState } from 'react';
 import { Alert, Badge, Card, Col, Container, Form, Row, Spinner } from 'react-bootstrap';
 import PageHeader from '../components/PageHeader';
@@ -9,6 +10,7 @@ import { formatPrice } from '../lib/format';
 const COLORS = ['Blanc', 'Noir', 'Gris', 'Rouge', 'Bleu', 'Vert', 'Jaune', 'Orange', 'Transparent', 'Or soie', 'Argent soie'];
 
 export default function Print3DPage() {
+  usePageMeta('Impression 3D sur mesure', 'Envoyez votre fichier STL et obtenez le prix de votre impression 3D en ligne : prototypes, figurines, pièces techniques. Livraison partout au Maroc.');
   const [file, setFile] = useState<File | null>(null);
   const [info, setInfo] = useState<StlInfo | null>(null);
   const [analyzing, setAnalyzing] = useState(false);

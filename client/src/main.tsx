@@ -21,6 +21,7 @@ import './styles/banners.css';
 import './styles/header-extras.css';
 import './styles/carriers.css';
 import './styles/payments.css';
+import './styles/marketing.css';
 import './styles/checkout.css';
 import './styles/theme.css';
 import './styles/theme-dark.css';
