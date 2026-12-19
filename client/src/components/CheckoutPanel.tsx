@@ -74,8 +74,8 @@ export default function CheckoutPanel({ onPlaced }: { onPlaced: () => void }) {
     () =>
       activeCarriers
         .map((c) => ({ carrier: c, quote: shippingQuote(c, form.city, cart.subtotal) }))
-        .filter((o): o is { carrier: Carrier; quote: NonNullable<ReturnType<typeof shippingQuote>> } => o.quote !== null)
-        .sort((a, b) => a.quote.price - b.quote.price),
+        // dans l'ordre choisi dans l'admin (glisser-déposer)
+        .filter((o): o is { carrier: Carrier; quote: NonNullable<ReturnType<typeof shippingQuote>> } => o.quote !== null),
     [activeCarriers, form.city, cart.subtotal],
   );
 

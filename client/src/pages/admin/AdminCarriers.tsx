@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Alert, Spinner } from "react-bootstrap";
 import { api } from "../../lib/api";
 import { formatPrice } from "../../lib/format";
@@ -7,7 +7,8 @@ import { shippingQuote } from "../../lib/shipping";
 import type { Carrier } from "../../lib/types";
 import CarrierFormModal from "./CarrierFormModal";
 
-const FOLD_KEY = "sm-carriers-folded";
+// transporteurs dépliés (tous réduits par défaut), mémorisés dans le navigateur
+const OPEN_KEY = "sm-carriers-open";
 
 const priceLabel = (p: number) => (p === 0 ? "Gratuit" : formatPrice(p));
 const cityCount = (c: Carrier) =>
@@ -28,24 +29,64 @@ export default function AdminCarriers() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [testCity, setTestCity] = useState("");
-  // Transporteurs réduits (seulement l'en-tête et les chiffres), mémorisés dans le navigateur
-  const [folded, setFolded] = useState<string[]>(() => {
+  const [opened, setOpened] = useState<string[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem(FOLD_KEY) || "[]");
+      return JSON.parse(localStorage.getItem(OPEN_KEY) || "[]");
     } catch {
       return [];
     }
   });
   const toggleFold = (id: string) =>
-    setFolded((prev) => {
-      const next = prev.includes(id)
-        ? prev.filter((x) => x !== id)
-        : [...prev, id];
-      localStorage.setItem(FOLD_KEY, JSON.stringify(next));
+    setOpened((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      localStorage.setItem(OPEN_KEY, JSON.stringify(next));
       return next;
     });
 
-  const all = data ?? [];
+  // Ordre d'affichage par glisser-déposer (poignée à gauche de chaque transporteur)
+  const [order, setOrder] = useState<string[] | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
+  const dragRef = useRef<string | null>(null);
+
+  const loaded = data ?? [];
+  const all = order
+    ? [
+        ...order.map((id) => loaded.find((c) => c.id === id)).filter((c): c is Carrier => !!c),
+        ...loaded.filter((c) => !order.includes(c.id)),
+      ]
+    : loaded;
+
+  const saveOrder = async (ids: string[]) => {
+    setOrder(ids);
+    setError(null);
+    try {
+      await api.put("/carriers/order", { ids });
+      setNotice("Ordre des transporteurs enregistré : il est repris à la commande.");
+      reload();
+    } catch (e) {
+      setError((e as Error).message);
+      setOrder(null);
+    }
+  };
+
+  const moveTo = (fromId: string, toId: string) => {
+    if (fromId === toId) return;
+    const ids = all.map((c) => c.id);
+    const from = ids.indexOf(fromId);
+    const to = ids.indexOf(toId);
+    ids.splice(to, 0, ids.splice(from, 1)[0]);
+    void saveOrder(ids);
+  };
+
+  const moveBy = (id: string, delta: -1 | 1) => {
+    const ids = all.map((c) => c.id);
+    const i = ids.indexOf(id);
+    const j = i + delta;
+    if (j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    void saveOrder(ids);
+  };
   const active = all.filter((c) => c.active);
   const nextOrder = all.length
     ? Math.max(...all.map((c) => c.order ?? 0)) + 1
@@ -257,16 +298,59 @@ export default function AdminCarriers() {
         <div className="car-list">
           {all.map((c) => {
             const open = expanded === c.id;
-            const isFolded = folded.includes(c.id);
+            const isFolded = !opened.includes(c.id);
             const prices = c.zones.map((z) => z.price);
             const min = Math.min(...prices);
             const max = Math.max(...prices);
             return (
               <article
                 key={c.id}
-                className={`car-card${c.active ? "" : " is-off"}${isFolded ? " is-folded" : ""}`}
+                className={`car-card${c.active ? "" : " is-off"}${isFolded ? " is-folded" : ""}${dragId === c.id ? " is-dragging" : ""}${overId === c.id && dragId !== c.id ? " is-over" : ""}`}
+                onDragOver={(e) => {
+                  if (!dragRef.current) return;
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "move";
+                  if (overId !== c.id) setOverId(c.id);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const from = dragRef.current || e.dataTransfer.getData("text/plain");
+                  if (from) moveTo(from, c.id);
+                  dragRef.current = null;
+                  setDragId(null);
+                  setOverId(null);
+                }}
               >
                 <header className="car-card-head">
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    className="car-drag"
+                    draggable={all.length > 1}
+                    title="Glisser pour changer l’ordre (ou flèches haut / bas)"
+                    aria-label={`Déplacer ${c.name} (flèches haut et bas)`}
+                    onDragStart={(e) => {
+                      dragRef.current = c.id;
+                      setDragId(c.id);
+                      e.dataTransfer.effectAllowed = "move";
+                      e.dataTransfer.setData("text/plain", c.id);
+                      const card = e.currentTarget.closest("article");
+                      if (card) e.dataTransfer.setDragImage(card, 30, 30);
+                    }}
+                    onDragEnd={() => {
+                      dragRef.current = null;
+                      setDragId(null);
+                      setOverId(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                        moveBy(c.id, e.key === "ArrowUp" ? -1 : 1);
+                      }
+                    }}
+                  >
+                    <i className="bi bi-grip-vertical" />
+                  </span>
                   <span className="car-card-icon">
                     <i className="bi bi-truck" />
                   </span>

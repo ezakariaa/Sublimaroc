@@ -611,3 +611,37 @@
 .car-card.is-folded .car-facts {
   margin-bottom: 0;
 }
+
+/* Poignée de glisser-déposer */
+.car-drag {
+  flex: none;
+  align-self: center;
+  width: 26px;
+  height: 40px;
+  margin-left: -0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--sm-faint);
+  font-size: 1.15rem;
+  cursor: grab;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+.car-drag:hover,
+.car-drag:focus-visible {
+  color: var(--sm-text);
+  background: var(--sm-surface-2);
+}
+.car-drag:active {
+  cursor: grabbing;
+}
+.car-card.is-dragging {
+  opacity: 0.45;
+}
+.car-card.is-over {
+  outline: 2px dashed var(--sm-magenta, #e5197e);
+  outline-offset: 3px;
+}

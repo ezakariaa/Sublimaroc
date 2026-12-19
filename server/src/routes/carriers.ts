@@ -71,6 +71,16 @@ carriersRouter.post('/', requireAdmin, async (req, res) => {
   res.status(201).json(created);
 });
 
+/** Ordre d'affichage (glisser-déposer) : liste complète des identifiants dans le nouvel ordre */
+carriersRouter.put('/order', requireAdmin, async (req, res) => {
+  const { ids } = z.object({ ids: z.array(z.string().min(1).max(80)).min(1).max(200) }).parse(req.body);
+  const now = nowIso();
+  for (const [index, id] of ids.entries()) {
+    if (await store.get('carriers', id)) await store.update('carriers', id, { order: index, updatedAt: now });
+  }
+  res.json({ ok: true });
+});
+
 carriersRouter.put('/:id', requireAdmin, async (req, res) => {
   const id = String(req.params.id);
   if (!(await store.get('carriers', id))) throw new HttpError(404, 'Transporteur introuvable');
