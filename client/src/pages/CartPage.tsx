@@ -31,6 +31,26 @@ export default function CartPage() {
   }, [products.data, sync]);
 
   const categories = useCategories();
+
+  // Colonne du panier fixe sans barre de défilement : si elle est plus haute que l'écran,
+  // elle se cale par le bas pour que tous les produits restent visibles en défilant.
+  const cartRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = cartRef.current;
+    if (!el) return;
+    const place = () => {
+      const top = Math.min(110, window.innerHeight - el.offsetHeight - 20);
+      el.style.setProperty("--co-cart-top", `${top}px`);
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(el);
+    window.addEventListener("resize", place);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", place);
+    };
+  });
   const productOf = (id: string) => products.data?.find((p) => p.id === id);
 
   if (cart.items.length === 0 && !placed.current) {
@@ -57,7 +77,7 @@ export default function CartPage() {
       <Container>
         <Row className="g-4">
           <Col lg={7} className="co-cart-col">
-            <div className="co-cart">
+            <div className="co-cart" ref={cartRef}>
               <div className="co-cart-card">
                 <div className="co-cart-head">
                   <h2>

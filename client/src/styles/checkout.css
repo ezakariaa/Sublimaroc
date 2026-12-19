@@ -570,11 +570,8 @@
 @media (min-width: 992px) {
   .co-cart {
     position: sticky;
-    top: 110px;
-  }
-  .co-items {
-    max-height: calc(100vh - 290px);
-    overflow-y: auto;
+    /* calculé dans CartPage : 110px, ou moins si le panier est plus haut que l'écran */
+    top: var(--co-cart-top, 110px);
   }
 }
 @media (max-width: 575.98px) {
