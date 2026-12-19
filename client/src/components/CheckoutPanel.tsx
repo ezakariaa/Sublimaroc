@@ -10,6 +10,7 @@ import { formatPrice } from '../lib/format';
 import { useFetch } from '../lib/hooks';
 import { DEFAULT_PAYMENT_METHODS } from '../lib/payment';
 import { normalizeCity, shippingQuote } from '../lib/shipping';
+import CityPicker from './CityPicker';
 import type { Carrier, Order, PaymentMethod } from '../lib/types';
 
 /**
@@ -69,6 +70,8 @@ export default function CheckoutPanel({ onPlaced }: { onPlaced: () => void }) {
     }
     return list.sort((a, b) => a.localeCompare(b, 'fr'));
   }, [activeCarriers]);
+
+  const cityKnown = useMemo(() => cityOptions.some((c) => normalizeCity(c) === normalizeCity(form.city)), [cityOptions, form.city]);
 
   const shipOptions = useMemo(
     () =>
@@ -177,23 +180,17 @@ export default function CheckoutPanel({ onPlaced }: { onPlaced: () => void }) {
             placeholder="Quartier, rue, n°, étage…"
           />
         </label>
-        <label className="co-field">
+        <div className="co-field">
           <span>Ville</span>
-          <input
-            className="form-control"
-            required
-            list="co-cities"
+          <CityPicker
             value={form.city}
-            onChange={set('city')}
-            autoComplete="address-level2"
-            placeholder="Tapez votre ville…"
+            onChange={(city) => setForm((f) => ({ ...f, city }))}
+            cities={cityOptions}
+            mainCities={MOROCCAN_CITIES}
+            carriers={activeCarriers}
+            subtotal={cart.subtotal}
           />
-          <datalist id="co-cities">
-            {cityOptions.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
-        </label>
+        </div>
       </section>
 
       {/* 2. Transporteur */}
@@ -216,6 +213,10 @@ export default function CheckoutPanel({ onPlaced }: { onPlaced: () => void }) {
         ) : !form.city.trim() ? (
           <div className="co-note">
             <i className="bi bi-geo-alt" /> Indiquez votre ville pour voir les transporteurs, leurs prix et leurs délais.
+          </div>
+        ) : shipOptions.length === 0 && !cityKnown ? (
+          <div className="co-note">
+            <i className="bi bi-hand-index" /> Choisissez votre ville dans la liste pour voir les transporteurs.
           </div>
         ) : shipOptions.length === 0 ? (
           <div className="co-note is-warn">
